@@ -4,53 +4,90 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>بوابة المعلم الإلكترونية — مدرسة إسكان أبو نصير الثانوية للبنين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1f5f9;--card:#ffffff;--txt:#0f172a;--muted:#475569;--primary:#1e3a8a;--accent:#b45309;--ok:#15803d;--err:#b91c1c;--bdr:#cbd5e1;--inp:#ffffff;}
-body.dark{--bg:#0b1120;--card:#111827;--txt:#f8fafc;--muted:#94a3b8;--primary:#38bdf8;--accent:#facc15;--ok:#22c55e;--err:#f87171;--bdr:#334155;--inp:#1e293b;}
-*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
-body{margin:0;padding:12px;background:var(--bg);color:var(--txt);direction:rtl;}
-.wrap{max-width:1040px;margin:0 auto;}
-.top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--card);border:2.5px solid var(--primary);border-radius:16px;padding:12px 16px;margin-bottom:12px;}
-.brand{display:flex;align-items:center;gap:12px;}
-.brand img{height:52px;width:52px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);}
-.brand h1{margin:0;font-size:19px;font-weight:900;color:var(--primary);}
-.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted);font-weight:800;}
-.card{background:var(--card);border:2px solid var(--bdr);border-radius:16px;padding:16px;margin-bottom:12px;}
-.auth-card{max-width:460px;margin:24px auto;}
-label{display:block;font-weight:900;font-size:14.5px;margin:10px 0 4px;}
-input,select{width:100%;padding:10px 12px;border:2px solid var(--bdr);border-radius:10px;background:var(--inp);color:var(--txt);font-size:15px;font-weight:800;}
-.btn{border:none;border-radius:11px;padding:10px 16px;font-size:15px;font-weight:900;cursor:pointer;background:var(--primary);color:#fff;transition:.15s;}
-.btn:hover{opacity:.92;}
-.btn:disabled{opacity:.5;cursor:not-allowed;}
-.btn-full{width:100%;margin-top:10px;}
-.btn-ok{background:#15803d;color:#fff;}
-.btn-sec{background:#475569;color:#fff;}
-.btn-ai{background:#7c3aed;color:#fff;}
-.btn-voice{background:#0f766e;color:#fff;}
-.btn-danger{background:#dc2626;color:#fff;}
-.btn-sm{padding:7px 12px;font-size:13.5px;}
+:root{
+  --bg:#f1f5f9;--card:#ffffff;--txt:#0f172a;--muted:#475569;
+  --primary:#1e3a8a;--primary-hover:#1d4ed8;--accent:#b45309;
+  --ok:#15803d;--err:#b91c1c;--bdr:#cbd5e1;--inp:#ffffff;--row-alt:#f8fafc;
+}
+body.dark{
+  --bg:#0b1120;--card:#111827;--txt:#f8fafc;--muted:#94a3b8;
+  --primary:#38bdf8;--primary-hover:#0ea5e9;--accent:#facc15;
+  --ok:#22c55e;--err:#f87171;--bdr:#334155;--inp:#0f172a;--row-alt:#1e293b;
+}
+*{box-sizing:border-box;font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;}
+body{margin:0;padding:16px 12px;background:var(--bg);color:var(--txt);direction:rtl;line-height:1.55;}
+.wrap{max-width:1060px;margin:0 auto;}
+.top-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+  background:var(--card);border:2px solid var(--primary);border-radius:18px;padding:14px 20px;margin-bottom:18px;
+  box-shadow:0 4px 18px rgba(0,0,0,0.08);
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand img{height:54px;width:54px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);}
+.brand h1{margin:0;font-size:20px;font-weight:800;color:var(--primary);}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--muted);font-weight:700;}
+.card{
+  background:var(--card);border:1.8px solid var(--bdr);border-radius:18px;padding:20px 22px;margin-bottom:14px;
+  box-shadow:0 6px 22px rgba(0,0,0,0.06);
+}
+.auth-card{max-width:440px;margin:34px auto;padding:28px 26px;border:2px solid var(--primary);}
+.auth-title{margin:0 0 18px;text-align:center;color:var(--primary);font-size:23px;font-weight:900;letter-spacing:0;}
+label{display:block;font-weight:800;font-size:15px;margin:12px 0 6px;color:var(--txt);}
+input,select{
+  width:100%;padding:11px 14px;border:2px solid var(--bdr);border-radius:12px;
+  background:var(--inp);color:var(--txt);font-size:16px;font-weight:700;outline:none;transition:border-color .15s;
+}
+input:focus,select:focus{border-color:var(--primary);}
+.btn{
+  border:2px solid transparent;border-radius:12px;padding:11px 18px;font-size:15.5px;font-weight:800;
+  cursor:pointer;background:var(--primary);color:#fff;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+body.dark .btn{color:#0b1120;}
+.btn:hover{opacity:.92;transform:translateY(-1px);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-full{width:100%;margin-top:14px;min-height:48px;font-size:16.5px;}
+.btn-ok{background:#15803d;color:#fff !important;}
+.btn-sec{background:transparent;color:var(--txt) !important;border:2px solid var(--bdr);}
+.btn-sec:hover{border-color:var(--primary);}
+.btn-ai{background:#7c3aed;color:#fff !important;}
+.btn-voice{background:#0f766e;color:#fff !important;}
+.btn-danger{background:#dc2626;color:#fff !important;}
+.btn-sm{padding:8px 14px;font-size:14px;}
 .hidden{display:none !important;}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
-.tab-btn{flex:1;min-width:140px;padding:11px 12px;border:2px solid var(--bdr);border-radius:12px;background:var(--card);color:var(--txt);font-size:15px;font-weight:900;cursor:pointer;}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px;}
+.tab-btn{
+  padding:13px 14px;border:2px solid var(--bdr);border-radius:14px;background:var(--card);color:var(--txt);
+  font-size:15.5px;font-weight:800;cursor:pointer;transition:.15s;text-align:center;
+}
+.tab-btn:hover{border-color:var(--primary);}
 .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--accent);}
-.msg{padding:10px 14px;border-radius:10px;font-weight:900;font-size:14.5px;margin:8px 0;border:2px solid transparent;}
-.msg-ok{background:rgba(21,128,61,.18);border-color:var(--ok);color:var(--ok);}
-.msg-err{background:rgba(185,28,28,.18);border-color:var(--err);color:var(--err);}
-.msg-warn{background:rgba(180,83,9,.18);border-color:var(--accent);color:var(--accent);}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
-@media(max-width:680px){.grid-2,.grid-3{grid-template-columns:1fr;}}
-.tbl-wrap{overflow-x:auto;border:2px solid var(--primary);border-radius:12px;margin-top:8px;}
+body.dark .tab-btn.active{color:#0b1120;}
+.msg{padding:11px 14px;border-radius:12px;font-weight:800;font-size:14.5px;margin:10px 0;border:2px solid transparent;}
+.msg-ok{background:rgba(21,128,61,.16);border-color:var(--ok);color:var(--ok);}
+.msg-err{background:rgba(185,28,28,.16);border-color:var(--err);color:var(--err);}
+.msg-warn{background:rgba(180,83,9,.16);border-color:var(--accent);color:var(--accent);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+@media(max-width:680px){.grid-2,.grid-3{grid-template-columns:1fr;}.auth-card{margin:18px auto;padding:22px 18px;}}
+.tbl-wrap{overflow-x:auto;border:2px solid var(--bdr);border-radius:14px;margin-top:10px;}
 table{width:100%;border-collapse:collapse;text-align:center;}
-th{background:#1e3a8a;color:#fff;padding:9px 6px;font-size:13.5px;font-weight:900;white-space:nowrap;}
-td{padding:7px 6px;border-bottom:1px solid var(--bdr);font-size:14px;font-weight:800;}
-td.nm{text-align:right;padding-right:10px;min-width:170px;}
-.g-inp{width:68px;padding:6px;text-align:center;direction:ltr;font-weight:900;font-size:15px;}
-.row-hi{background:rgba(21,128,61,.16);}
-.row-rev{background:rgba(245,158,11,.22);}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;padding:5px 10px;border-radius:20px;margin:3px;font-size:13.5px;font-weight:800;}
-.chip button{background:transparent;border:none;color:#fff;font-weight:900;cursor:pointer;}
-.footer{text-align:center;color:var(--muted);font-size:13px;font-weight:800;margin-top:16px;padding:14px 10px;border-top:1.5px solid var(--bdr);line-height:1.85;}
+th{background:#1e3a8a;color:#fff;padding:11px 8px;font-size:14.5px;font-weight:800;white-space:nowrap;}
+td{padding:9px 8px;border-bottom:1px solid var(--bdr);font-size:14.5px;font-weight:700;}
+tbody tr:nth-child(even) td{background:var(--row-alt);}
+td.nm{text-align:right;padding-right:12px;min-width:180px;}
+.g-inp{width:72px;padding:7px;text-align:center;direction:ltr;font-weight:800;font-size:15px;}
+.row-hi{background:rgba(21,128,61,.16) !important;}
+.row-rev{background:rgba(245,158,11,.22) !important;}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;padding:5px 12px;border-radius:20px;margin:3px;font-size:13.5px;font-weight:800;}
+body.dark .chip{color:#0b1120;}
+.chip button{background:transparent;border:none;color:inherit;font-weight:900;cursor:pointer;}
+.footer{text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-top:20px;padding:14px 10px;border-top:1.5px solid var(--bdr);line-height:1.85;}
+@media (forced-colors: active){
+  .btn,.tab-btn,.card,.top-bar,input,select{border:2px solid ButtonText !important;}
+}
 </style>
 </head>
 <body class="dark">
@@ -71,15 +108,12 @@ td.nm{text-align:right;padding-right:10px;min-width:170px;}
 
   <!-- شاشة الدخول -->
   <div id="authSec" class="card auth-card">
-    <h2 style="margin:0 0 6px;text-align:center;color:var(--primary);">👨‍🏫 بوابة المعلم الإلكترونية</h2>
-    <p style="margin:0 0 12px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:800;">
-      رصد العلامات (60 أعمال فصل + 40 نهائي) • غياب مربي الصف • التصوير الذكي بالـ AI • جدول الحصص
-    </p>
+    <h2 class="auth-title">👨‍🏫 بوابة المعلم الإلكترونية</h2>
     <div id="authMsg" class="msg hidden"></div>
 
     <div id="stepId">
-      <label>🆔 الرقم الوزاري (أو الرقم الوطني للمعلم الإضافي):</label>
-      <input id="inIdent" type="tel" inputmode="numeric" placeholder="مثال: 196111" autocomplete="off">
+      <label for="inIdent">🆔 الرقم الوزاري أو الرقم الوطني:</label>
+      <input id="inIdent" type="tel" inputmode="numeric" placeholder="أدخل الرقم الوزاري أو الوطني..." autocomplete="off">
       <button type="button" class="btn btn-full" id="btnCheck" onclick="checkAccount()">متابعة الدخول ⬅️</button>
     </div>
 
@@ -107,12 +141,12 @@ td.nm{text-align:right;padding-right:10px;min-width:170px;}
   <!-- شاشة المعلم -->
   <div id="appSec" class="hidden">
     <div id="annBox" class="msg msg-warn hidden"></div>
-    <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <div class="card" style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
       <div>
-        <div id="tHeader" style="font-size:18px;font-weight:900;color:var(--primary);"></div>
-        <div id="tSub" style="font-size:13px;color:var(--muted);font-weight:800;"></div>
+        <div id="tHeader" style="font-size:19px;font-weight:900;color:var(--primary);"></div>
+        <div id="tSub" style="font-size:13.5px;color:var(--muted);font-weight:700;margin-top:2px;"></div>
       </div>
-      <div id="tDateLbl" dir="ltr" style="font-weight:900;color:var(--accent);"></div>
+      <div id="tDateLbl" dir="ltr" style="font-weight:800;font-size:15px;color:var(--accent);"></div>
     </div>
 
     <div id="mainBanner" class="msg hidden"></div>
@@ -120,7 +154,7 @@ td.nm{text-align:right;padding-right:10px;min-width:170px;}
 
     <!-- 1) لوحة رصد العلامات -->
     <div id="panelGrades" class="card hidden">
-      <h3 style="margin:0 0 8px;color:var(--primary);">📝 رصد العلامات (أعمال الفصل 60 = 30 نصفي + 30 مشاركة | نهائي 40)</h3>
+      <h3 style="margin:0 0 10px;color:var(--primary);font-size:19px;font-weight:900;">📝 رصد العلامات</h3>
       <div class="grid-2">
         <div>
           <label>الشعبة والمبحث:</label>
@@ -135,8 +169,8 @@ td.nm{text-align:right;padding-right:10px;min-width:170px;}
         </div>
       </div>
 
-      <div id="gAiBar" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
-        <button type="button" class="btn btn-ai btn-sm hidden" id="btnGAiCam" onclick="document.getElementById('gCamFile').click()">📷 تصوير دفتر العلامات بالذكاء الاصطناعي (AI)</button>
+      <div id="gAiBar" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
+        <button type="button" class="btn btn-ai btn-sm hidden" id="btnGAiCam" onclick="document.getElementById('gCamFile').click()">📷 تصوير دفتر العلامات (AI)</button>
         <input id="gCamFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="runTeacherAiCamera('grades', this)">
       </div>
       <div id="gInlineMsg" class="msg hidden"></div>
@@ -150,44 +184,44 @@ td.nm{text-align:right;padding-right:10px;min-width:170px;}
         </table>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-        <button type="button" class="btn btn-ok" id="btnSaveGrades" onclick="saveGrades()">💾 حفظ العلامات في EduFlow</button>
-        <button type="button" class="btn hidden" id="btnAjyalBm" onclick="downloadAjyalTool()" style="background:#047857;">⚡ تحميل أداة رفع العلامات لأجيال (60/40)</button>
-        <button type="button" class="btn btn-sec hidden" id="btnPrintGrades" onclick="printGradesSheet()">🖨️ طباعة كشف العلامات</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="btn btn-ok" id="btnSaveGrades" onclick="saveGrades()">💾 حفظ العلامات</button>
+        <button type="button" class="btn hidden" id="btnAjyalBm" onclick="downloadAjyalTool()" style="background:#047857;color:#fff;">⚡ أداة تعبئة أجيال</button>
+        <button type="button" class="btn btn-sec hidden" id="btnPrintGrades" onclick="printGradesSheet()">🖨️ طباعة</button>
         <button type="button" class="btn btn-sec hidden" id="btnExportCsv" onclick="exportGradesCsv()">📊 تصدير CSV</button>
       </div>
     </div>
 
     <!-- 2) لوحة غياب مربي الصف -->
     <div id="panelHrAbs" class="card hidden">
-      <h3 style="margin:0 0 8px;color:var(--primary);">📋 رصد غياب شعبتي (مربي الصف)</h3>
+      <h3 style="margin:0 0 10px;color:var(--primary);font-size:19px;font-weight:900;">📋 غياب شعبتي</h3>
       <div class="grid-3">
-        <div><label>الشعبة (تربية الصف):</label><select id="hrSecSel" onchange="renderHrStudents()"></select></div>
+        <div><label>الشعبة:</label><select id="hrSecSel" onchange="renderHrStudents()"></select></div>
         <div><label>التاريخ:</label><input id="hrDate" type="text" dir="ltr" style="text-align:center;"></div>
         <div><label>حالة العذر:</label><select id="hrExc"><option value="بدون عذر">بدون عذر ❌</option><option value="بعذر">بعذر ✔️</option></select></div>
       </div>
 
-      <div id="hrAiBar" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
-        <button type="button" class="btn btn-ai btn-sm hidden" id="btnHrAiCam" onclick="document.getElementById('hrCamFile').click()">📷 تصوير كشف الغياب الورقي (AI)</button>
+      <div id="hrAiBar" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
+        <button type="button" class="btn btn-ai btn-sm hidden" id="btnHrAiCam" onclick="document.getElementById('hrCamFile').click()">📷 تصوير كشف الغياب (AI)</button>
         <input id="hrCamFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="runTeacherAiCamera('absence', this)">
-        <button type="button" class="btn btn-voice btn-sm hidden" id="btnHrAiVoice" onclick="runHrVoice()">🎤 إملاء صوتي بأسماء الغائبين</button>
+        <button type="button" class="btn btn-voice btn-sm hidden" id="btnHrAiVoice" onclick="runHrVoice()">🎤 إملاء صوتي</button>
       </div>
       <div id="hrInlineMsg" class="msg hidden"></div>
 
       <div id="hrChips" style="margin:8px 0;padding:8px;border:1.5px dashed var(--bdr);border-radius:10px;"></div>
-      <div class="tbl-wrap" style="max-height:340px;overflow-y:auto;">
+      <div class="tbl-wrap" style="max-height:360px;overflow-y:auto;">
         <table><thead><tr><th>تحديد</th><th>م</th><th>اسم الطالب</th><th>الحالة اليوم</th></tr></thead><tbody id="hrBody"></tbody></table>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-        <button type="button" class="btn btn-ok" id="btnSaveHrAbs" onclick="saveHrAbsence()">💾 حفظ غياب الشعبة (<span id="hrCnt">0</span>)</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button type="button" class="btn btn-ok" id="btnSaveHrAbs" onclick="saveHrAbsence()"><span id="hrSaveLbl">💾 حفظ غياب الشعبة</span> (<span id="hrCnt">0</span>)</button>
         <button type="button" class="btn btn-sec" onclick="clearHrPicks()">❌ إلغاء التحديد</button>
-        <button type="button" class="btn btn-sec hidden" id="btnPrintHr" onclick="printHrAbsence()">🖨️ طباعة غياب اليوم</button>
+        <button type="button" class="btn btn-sec hidden" id="btnPrintHr" onclick="printHrAbsence()">🖨️ طباعة</button>
       </div>
     </div>
 
     <!-- 3) لوحة جدول الحصص -->
     <div id="panelTt" class="card hidden">
-      <h3 style="margin:0 0 8px;color:var(--primary);">📅 جدول حصصي الأسبوعي</h3>
+      <h3 style="margin:0 0 10px;color:var(--primary);font-size:19px;font-weight:900;">📅 جدول حصصي الأسبوعي</h3>
       <div class="tbl-wrap"><table><thead><tr><th>اليوم</th><th>ح1</th><th>ح2</th><th>ح3</th><th>ح4</th><th>ح5</th><th>ح6</th><th>ح7</th></tr></thead><tbody id="ttBody"></tbody></table></div>
     </div>
   </div>
@@ -217,6 +251,7 @@ function showMsg(id,txt,t="warn"){const e=document.getElementById(id);if(!e)retu
 function toggleTheme(){document.body.classList.toggle("dark");document.getElementById("btnTheme").textContent=document.body.classList.contains("dark")?"☀️ الوضع الفاتح":"🌙 الوضع الداكن";}
 
 async function rpc(fn, payload){
+  if(window.__EDUFLOW_PREVIEW_MODE__) return {ok:false,message:'ℹ️ وضع المعاينة من داخل EduFlow (لا يُعدل قاعدة البيانات).'};
   const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{
     method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":`Bearer ${SB_KEY}`},
     body:JSON.stringify(payload)
@@ -240,7 +275,7 @@ async function checkAccount(){
     if(r.status==="needs_activation"){
       document.getElementById("actMsg").textContent = r.message;
       const lbl = document.getElementById("lblVer");
-      lbl.textContent = r.verify_mode==="national_id"?"🆔 أدخل رقمك الوطني (10 أرقام):":(r.verify_mode==="ministry_id"?"🏛️ أدخل رقمك الوزاري:":"🎂 أدخل تاريخ ميلادك:");
+      lbl.textContent = r.verify_mode==="national_id"?"🆔 أدخل الرقم الوطني (10 أرقام):":(r.verify_mode==="ministry_id"?"🏛️ أدخل الرقم الوزاري:":"🎂 أدخل تاريخ الميلاد:");
       showEl("stepAct");
     }else{
       document.getElementById("pinMsg").textContent = r.message;
@@ -305,12 +340,11 @@ function enterTeacherApp(payload){
 
   const tabs = [];
   if(ui.allow_grades_entry !== false && (payload.assignments||[]).length) tabs.push(["grades","📝 رصد العلامات"]);
-  if(ui.allow_homeroom_absence !== false && hrs.length) tabs.push(["hr","📋 غياب شعبتي (مربي الصف)"]);
+  if(ui.allow_homeroom_absence !== false && hrs.length) tabs.push(["hr","📋 غياب شعبتي"]);
   if(ui.allow_view_timetable !== false) tabs.push(["tt","📅 جدولي الأسبوعي"]);
   if(!tabs.length) tabs.push(["tt","📅 جدولي الأسبوعي"]);
   document.getElementById("mainTabs").innerHTML = tabs.map(([k,l])=>`<button type="button" class="tab-btn" id="tb_${k}" onclick="switchTab('${k}')">${l}</button>`).join("");
 
-  // تعبئة القوائم
   const ga = document.getElementById("gAssignSel");
   ga.innerHTML = (payload.assignments||[]).map((a,i)=>`<option value="${i}">🏫 ${esc(a.section_name)} — 📘 ${esc(a.subject_name)}</option>`).join("");
   const hs = document.getElementById("hrSecSel");
@@ -380,8 +414,8 @@ function updGRow(i, field, val){
   CUR_G_ROWS[i][field] = v;
   const tw = Math.round((CUR_G_ROWS[i].mid + CUR_G_ROWS[i].part)*10)/10;
   const tot = Math.round((tw + CUR_G_ROWS[i].fin)*10)/10;
-  document.getElementById("tw_"+i).textContent = tw;
-  document.getElementById("tot_"+i).textContent = tot;
+  const _twEl=document.getElementById("tw_"+i); if(_twEl)_twEl.textContent=tw;
+  const _ttEl=document.getElementById("tot_"+i); if(_ttEl)_ttEl.textContent=tot;
 }
 
 async function saveGrades(){
@@ -404,7 +438,7 @@ async function saveGrades(){
     enterTeacherApp(res);
     showMsg("gInlineMsg", res.action_message || "✅ تم حفظ العلامات بنجاح.", "ok");
   }catch(e){showMsg("gInlineMsg","❌ "+e.message,"err");}
-  finally{btn.disabled=false; btn.textContent="💾 حفظ العلامات في EduFlow";}
+  finally{btn.disabled=false; btn.textContent="💾 حفظ العلامات";}
 }
 
 function renderHrStudents(){
@@ -430,10 +464,10 @@ function renderHrStudents(){
 function toggleHr(id){if(HR_PICK.has(id))HR_PICK.delete(id);else HR_PICK.add(id);renderHrStudents();}
 function clearHrPicks(){HR_PICK.clear();renderHrStudents();}
 function renderHrChips(){
-  document.getElementById("hrCnt").textContent = HR_PICK.size;
+  const _hc = document.getElementById("hrCnt"); if(_hc) _hc.textContent = HR_PICK.size;
   const allById = {}; ((SESS.data&&SESS.data.students)||[]).forEach(s=>allById[Number(s.id)]=s);
   const box = document.getElementById("hrChips");
-  if(!HR_PICK.size){box.innerHTML=`<span style="color:var(--muted);font-size:13px;">لم يُحدد طلبة غائبون بعد.</span>`;return;}
+  if(!HR_PICK.size){box.innerHTML=`<span style="color:var(--muted);font-size:13.5px;">لم يُحدد طلبة غائبون بعد.</span>`;return;}
   box.innerHTML = Array.from(HR_PICK).map(id=>`<span class="chip">${esc((allById[id]||{}).name||"#"+id)} <button type="button" onclick="toggleHr(${id})">✕</button></span>`).join("");
 }
 
@@ -442,7 +476,9 @@ async function saveHrAbsence(){
   if(!ids.length){showMsg("hrInlineMsg","⚠️ حدّد طالباً غائباً واحداً على الأقل.","warn");return;}
   const secId = Number(document.getElementById("hrSecSel").value || 0);
   const btn = document.getElementById("btnSaveHrAbs");
-  btn.disabled = true;
+  const lbl = document.getElementById("hrSaveLbl");
+  if(btn) btn.disabled = true;
+  if(lbl) lbl.textContent = "⏳ جاري الحفظ...";
   try{
     const res = await rpc("teacher_portal_submit_homeroom_absence",{
       p_identifier:SESS.ident, p_pin:SESS.pin, p_section_id:secId,
@@ -453,14 +489,14 @@ async function saveHrAbsence(){
     HR_PICK.clear(); enterTeacherApp(res);
     showMsg("hrInlineMsg", res.action_message || "✅ تم حفظ غياب الشعبة بنجاح.", "ok");
   }catch(e){showMsg("hrInlineMsg","❌ "+e.message,"err");}
-  finally{btn.disabled=false;}
+  finally{if(btn)btn.disabled=false; if(lbl)lbl.textContent="💾 حفظ غياب الشعبة"; const _hc2=document.getElementById("hrCnt"); if(_hc2)_hc2.textContent=HR_PICK.size;}
 }
 
 function renderTimetable(){
   const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
   const slots = (SESS.data && SESS.data.timetable)||[];
   const byDP = {};
-  slots.forEach(s=>{byDP[s.day_name+"_"+s.period_no] = `<b>${esc(s.section_name)}</b><br><span style="font-size:12px;">${esc(s.subject_name)}</span>`;});
+  slots.forEach(s=>{byDP[s.day_name+"_"+s.period_no] = `<b>${esc(s.section_name)}</b><br><span style="font-size:12.5px;">${esc(s.subject_name)}</span>`;});
   document.getElementById("ttBody").innerHTML = days.map(d=>`<tr><td><b>${d}</b></td>${[1,2,3,4,5,6,7].map(p=>`<td>${byDP[d+"_"+p]||"—"}</td>`).join("")}</tr>`).join("");
 }
 
@@ -470,7 +506,7 @@ async function runTeacherAiCamera(mode, inputEl){
   const msgId = mode==="grades" ? "gInlineMsg" : "hrInlineMsg";
   const ui = (SESS.data && SESS.data.ui_controls) || {};
   const edgeUrl = (ui.ai_edge_function_url || (SB_URL + "/functions/v1/eduflow-ai-scan")).trim();
-  showMsg(msgId, "⏳ جاري تحليل صورة الورقة بالذكاء الاصطناعي (AI) ومطابقة الأسماء...", "warn");
+  showMsg(msgId, "⏳ جاري تحليل الصورة ومطابقة الأسماء...", "warn");
   try{
     const b64 = await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result||"").split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(file);});
     let pool = [];
@@ -486,7 +522,7 @@ async function runTeacherAiCamera(mode, inputEl){
       body:JSON.stringify({p_identifier:SESS.ident,p_pin:SESS.pin,portal_type:"teacher",scan_mode:mode,image_base64:b64,image_mime:file.type||"image/jpeg",students:pool})
     });
     const data = await resp.json();
-    if(!resp.ok || !data.ok){showMsg(msgId,(data&&data.message)||"⚠️ تعذر الاتصال بـ AI Edge Function.","err");return;}
+    if(!resp.ok || !data.ok){showMsg(msgId,(data&&data.message)||"⚠️ تعذر الاتصال بالخادم الذكي.","err");return;}
     let hits=0, revs=0;
     if(mode==="grades"){
       const byId = {}; CUR_G_ROWS.forEach((r,i)=>byId[r.student_id]=i);
@@ -509,14 +545,14 @@ async function runTeacherAiCamera(mode, inputEl){
         }
       }
       drawGradesBody();
-      showMsg(msgId, `🤖 تم تعبئة علامات (${hits}) طالب من الصورة تلقائياً (🟢 مؤكد / 🟡 مراجعة: ${revs}) — راجع الأرقام ثم اضغط حفظ.`, hits?"ok":"warn");
+      showMsg(msgId, `🤖 تم تعبئة علامات (${hits}) طالب تلقائياً` + (revs?` (🟡 للمراجعة: ${revs})`:"") + " — راجع الأرقام ثم اضغط حفظ.", hits?"ok":"warn");
     }else{
       for(const row of (data.rows||[])){
         const sid = Number(row.student_id||0);
         if(sid){HR_PICK.add(sid); hits++;}
       }
       renderHrStudents();
-      showMsg(msgId, `🤖 تم تحديد (${hits}) طالب غائب من الصورة تلقائياً — راجع الأسماء ثم اضغط حفظ.`, hits?"ok":"warn");
+      showMsg(msgId, `🤖 تم تحديد (${hits}) طالب غائب تلقائياً — راجع الأسماء ثم اضغط حفظ.`, hits?"ok":"warn");
     }
   }catch(e){showMsg(msgId,"❌ "+e.message,"err");}
   finally{inputEl.value="";}
@@ -550,9 +586,9 @@ function downloadAjyalTool(){
   const a = assigns[Number(document.getElementById("gAssignSel").value||0)];
   if(!a || !CUR_G_ROWS.length) return;
   const payload = CUR_G_ROWS.map(r=>({nid:r.national_id,nm:r.student_name,tw:Math.round((r.mid+r.part)*10)/10,fin:r.fin}));
-  const js = `(function(){var D=${JSON.stringify(payload)};function n(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\\s+/g,' ').trim();}var m=0;document.querySelectorAll('table tr').forEach(function(tr){var ins=Array.from(tr.querySelectorAll('input[type="text"],input[type="number"],input:not([type])')).filter(e=>!e.disabled&&!e.readOnly);if(!ins.length)return;var tx=tr.innerText||'';var h=D.find(x=>(x.nid&&tx.includes(x.nid))||(x.nm&&n(tx).includes(n(x.nm))));if(!h)return;m++;tr.style.background='#ecfdf5';if(ins[0]){ins[0].value=h.tw;ins[0].dispatchEvent(new Event('change',{bubbles:true}));}if(ins[1]){ins[1].value=h.fin;ins[1].dispatchEvent(new Event('change',{bubbles:true}));}});alert('EduFlow: تم تعبئة ('+m+') طالب (أعمال فصل 60 + نهائي 40) — راجع واضغط حفظ.');})();`;
+  const js = `(function(){var D=${JSON.stringify(payload)};function n(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\\s+/g,' ').trim();}var m=0;document.querySelectorAll('table tr').forEach(function(tr){var ins=Array.from(tr.querySelectorAll('input[type="text"],input[type="number"],input:not([type])')).filter(e=>!e.disabled&&!e.readOnly);if(!ins.length)return;var tx=tr.innerText||'';var h=D.find(x=>(x.nid&&tx.includes(x.nid))||(x.nm&&n(tx).includes(n(x.nm))));if(!h)return;m++;tr.style.background='#ecfdf5';if(ins[0]){ins[0].value=h.tw;ins[0].dispatchEvent(new Event('change',{bubbles:true}));}if(ins[1]){ins[1].value=h.fin;ins[1].dispatchEvent(new Event('change',{bubbles:true}));}});alert('EduFlow: تم تعبئة ('+m+') طالب — راجع واضغط حفظ.');})();`;
   const href = "javascript:"+encodeURIComponent(js);
-  const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><body style="font-family:Segoe UI,Tahoma;padding:28px;text-align:center;"><h2>⚡ أداة تعبئة أجيال — ${esc(a.section_name)} (${esc(a.subject_name)})</h2><p>اسحب الزر الأخضر إلى شريط المفضلة ثم افتح جدول العلامات في أجيال واضغط عليه:</p><p><a href="${href}" style="display:inline-block;background:#047857;color:#fff;padding:14px 26px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:18px;">⚡ تعبئة ${esc(a.section_name)} (${esc(a.subject_name)})</a></p></body></html>`;
+  const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><body style="font-family:Cairo,Segoe UI,Tahoma;padding:28px;text-align:center;"><h2>⚡ أداة تعبئة أجيال — ${esc(a.section_name)} (${esc(a.subject_name)})</h2><p>اسحب الزر الأخضر إلى شريط المفضلة ثم افتح جدول العلامات في أجيال واضغط عليه:</p><p><a href="${href}" style="display:inline-block;background:#047857;color:#fff;padding:14px 26px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:18px;">⚡ تعبئة ${esc(a.section_name)} (${esc(a.subject_name)})</a></p></body></html>`;
   const blob = new Blob([html],{type:"text/html;charset=utf-8"});
   const url = URL.createObjectURL(blob); const lk = document.createElement("a");
   lk.href=url; lk.download=`Ajyal_AutoFill_${a.section_name}.html`; lk.click();
@@ -571,6 +607,13 @@ function printHrAbsence(){ window.print(); }
 
 document.getElementById("inIdent").addEventListener("keydown",e=>{if(e.key==="Enter")checkAccount();});
 document.getElementById("inPin").addEventListener("keydown",e=>{if(e.key==="Enter")loginPin();});
+if(window.__EDUFLOW_PREVIEW_PAYLOAD__){
+  enterTeacherApp(window.__EDUFLOW_PREVIEW_PAYLOAD__);
+} else if(window.__EDUFLOW_PREVIEW_AUTH_CFG__){
+  const _pc = window.__EDUFLOW_PREVIEW_AUTH_CFG__;
+  if(_pc.allow_theme_toggle===false) hideEl("btnTheme");
+  if(_pc.portal_enabled===false) showMsg("authMsg", _pc.closed_message||"🔒 البوابة مغلقة مؤقتاً.", "warn");
+}
 </script>
 </body>
 </html>
