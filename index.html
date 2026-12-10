@@ -368,6 +368,9 @@ const P_LABELS = {1:"الأولى",2:"الثانية",3:"الثالثة",4:"ال
 let SESS = {ident:"", pin:"", data:null, tab:""};
 let G = {assign:null, rows:[], sem:""};
 let HR_PICK = new Set();
+let HR_EXC = {};
+let HR_VOICE = {rec:null,on:false,buf:""};
+let LAST_SYNC = Date.now();
 let REVIEW = null;
 let VOICE = {rec:null, on:false, col:"mid", buf:""};
 let CAM_MODE = "";
@@ -483,7 +486,7 @@ async function changePin(){
 
 /* ---------------- الدخول للتطبيق ---------------- */
 function enterApp(p){
-  SESS.data=p;const u=p.ui_controls||{},stf=p.staff||{},sch=p.school||{};
+  SESS.data=p;LAST_SYNC=Date.now();const u=p.ui_controls||{},stf=p.staff||{},sch=p.school||{};
   hideEl("authSec");showEl("appSec");showEl("btnLogout");setVis("btnChangePin",u.allow_change_pin!==false);bumpIdle();
   if(sch.school_name)$("hdrSchool").textContent=sch.school_name;
   if(sch.directorate)$("hdrDir").textContent=sch.directorate+" — بوابة المعلم الإلكترونية";
@@ -707,13 +710,37 @@ function toggleMic(){
   rec.onend=()=>{if(VOICE.on){try{rec.start();}catch(e){stopMic();}}};
   try{rec.start();}catch(e){stopMic();}
 }
-function reviewVoiceNow(){
+async function reviewVoiceNow(){
   stopMic();const txt=$("voiceText").value.trim();if(!txt){showMsg("gInlineMsg","ℹ️ لم يُسمع شيء بعد.","info");return;}
   const pool=G.rows.map(r=>({id:r.sid,name:r.name}));const w=W();
+  if(ui().allow_ai_voice_input!==false){
+    showMsg("gInlineMsg","⏳ جاري فهم ما قلته بالذكاء الاصطناعي...","info");
+    try{const d=await aiCall({scan_mode:"voice_grades",transcript:txt,students:pool,weights:w,default_column:VOICE.col});
+      const rows=aiRowsToReview(d,pool);hideEl("gInlineMsg");
+      if(rows.length){openReview("grades",rows,"🎤 مراجعة الإدخال الصوتي");return;}
+      showMsg("gInlineMsg","⚠️ لم أتعرّف على طلبة أو علامات في ما قلته — أعد المحاولة بذكر الاسم ثم العلامة.","warn");return;
+    }catch(e){showMsg("gInlineMsg","ℹ️ تعذر الفهم الذكي ("+e.message+") — سأستخدم الفهم المحلي.","warn");}
+  }
   const rows=voiceToRows(txt).map(v=>{const m=matchName(v.heard,pool);const o={paper_name:v.heard,sid:m.sid,conf:m.conf,mid:null,part:null,fin:null,tw:null,note:""};
     o[v.col]=v.val;const mx=v.col==="tw"?w.mid+w.part:w[v.col];if(v.val>mx||v.val<0){o.conf="review";o.note=`خارج المدى (0-${mx})`;}return o;});
   if(!rows.length){showMsg("gInlineMsg","⚠️ لم أفهم أي «اسم + علامة». قل الاسم ثم العلامة، مثل: «محمد أحمد خمسة وعشرين».","warn");return;}
   openReview("grades",rows,"🎤 مراجعة الإدخال الصوتي");
+}
+
+/* ---------------- خادم الذكاء الاصطناعي ---------------- */
+async function aiCall(payload){
+  const edge=(ui().ai_edge_function_url||(SB_URL+"/functions/v1/eduflow-ai-scan")).trim();
+  const r=await fetch(edge,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":`Bearer ${SB_KEY}`},
+    body:JSON.stringify(Object.assign({portal_type:"teacher",p_identifier:SESS.ident,p_pin:SESS.pin},payload))});
+  let d=null;try{d=await r.json();}catch(e){}
+  if(!r.ok||!d||!d.ok)throw new Error((d&&d.message)||"تعذر الوصول لخادم الذكاء الاصطناعي.");
+  return d;
+}
+function aiRowsToReview(d,pool){
+  const ids=new Set(pool.map(p=>+p.id));
+  return (d.rows||[]).map(x=>{let sid=+x.student_id||null,conf=x.confidence==="high"?"high":"review";
+    if(!sid||!ids.has(sid)){const m=matchName(x.paper_name||"",pool);sid=m.sid;conf="review";}
+    return {paper_name:x.paper_name||"",sid,conf,mid:num(x.midterm),part:num(x.participation),fin:num(x.final),tw:num(x.term_work),note:x.note||"",excuse:x.excuse_type||""};});
 }
 
 /* ---------------- الكاميرا الذكية ---------------- */
@@ -722,19 +749,12 @@ function shrinkImage(file){return new Promise((res,rej)=>{const img=new Image();
   const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);res(c.toDataURL("image/jpeg",.88).split(",")[1]);};img.onerror=rej;img.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
 async function onImagePicked(inp){
   const f=inp.files&&inp.files[0];if(!f)return;const mode=CAM_MODE,msgId=mode==="grades"?"gInlineMsg":"hrInlineMsg";
-  const edge=(ui().ai_edge_function_url||(SB_URL+"/functions/v1/eduflow-ai-scan")).trim();
   showMsg(msgId,"⏳ جاري قراءة الصورة بالذكاء الاصطناعي (قد تستغرق 10-30 ثانية)...","info");
   try{
     const b64=await shrinkImage(f);
     const pool=mode==="grades"?G.rows.map(r=>({id:r.sid,name:r.name})):hrPool().map(s=>({id:+s.id,name:s.name}));
-    const r=await fetch(edge,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":`Bearer ${SB_KEY}`},
-      body:JSON.stringify({portal_type:"teacher",scan_mode:mode,p_identifier:SESS.ident,p_pin:SESS.pin,image_base64:b64,image_mime:"image/jpeg",students:pool,weights:W()})});
-    let d=null;try{d=await r.json();}catch(e){}
-    if(!r.ok||!d||!d.ok){showMsg(msgId,(d&&d.message)||"⚠️ تعذر الوصول لخادم الذكاء الاصطناعي.","err");return;}
-    const ids=new Set(pool.map(p=>+p.id));
-    const rows=(d.rows||[]).map(x=>{let sid=+x.student_id||null,conf=x.confidence==="high"?"high":"review";
-      if(!sid||!ids.has(sid)){const m=matchName(x.paper_name||"",pool);sid=m.sid;conf=m.conf==="high"&&conf==="high"?"high":"review";}
-      return {paper_name:x.paper_name||"",sid,conf,mid:num(x.midterm),part:num(x.participation),fin:num(x.final),tw:num(x.term_work),note:x.note||"",excuse:x.excuse_type||""};});
+    const d=await aiCall({scan_mode:mode,image_base64:b64,image_mime:"image/jpeg",students:pool,weights:W(),default_excuse:$("hrExc").value});
+    const rows=aiRowsToReview(d,pool);
     hideEl(msgId);
     if(!rows.length){showMsg(msgId,"⚠️ لم يُعثر على أسماء مقروءة في الصورة — صوّر الورقة كاملة بإضاءة جيدة.","warn");return;}
     openReview(mode,rows,mode==="grades"?"📷 مراجعة علامات الصورة":"📷 مراجعة الغائبين من الصورة");
@@ -743,7 +763,7 @@ async function onImagePicked(inp){
 
 /* ---------------- نافذة المراجعة ---------------- */
 function openReview(mode,rows,title){
-  REVIEW={mode,rows:rows.map(r=>({...r,use:!!r.sid}))};$("rvTitle").textContent=title;
+  REVIEW={mode,rows:rows.map(r=>({...r,use:!!r.sid,excuse:r.excuse||(mode==="absence"?$("hrExc").value:"")}))};$("rvTitle").textContent=title;
   const pool=mode==="grades"?G.rows.map(r=>({id:r.sid,name:r.name})):hrPool().map(s=>({id:+s.id,name:s.name}));
   const opts=(sel)=>`<option value="">— لم يُطابق —</option>`+pool.map(p=>`<option value="${p.id}"${+sel===+p.id?" selected":""}>${esc(p.name)}</option>`).join("");
   const nh=REVIEW.rows.filter(r=>r.conf==="high").length;
@@ -758,7 +778,8 @@ function openReview(mode,rows,title){
     $("rvHead").innerHTML=`<tr><th>✔</th><th>المقروء</th><th>الطالب في EduFlow</th><th>العذر</th><th>الثقة</th></tr>`;
     $("rvBody").innerHTML=REVIEW.rows.map((r,i)=>`<tr class="${r.conf==="high"?"row-hi":"row-rev"}"><td><input type="checkbox" ${r.use?"checked":""} onchange="REVIEW.rows[${i}].use=this.checked"></td>
       <td class="nm">${esc(r.paper_name)}</td><td><select onchange="REVIEW.rows[${i}].sid=+this.value||null;REVIEW.rows[${i}].use=!!this.value">${opts(r.sid)}</select></td>
-      <td>${esc(r.excuse||"—")}</td><td><span class="badge ${r.conf==="high"?"b-ok":"b-rev"}">${r.conf==="high"?"مؤكد":"راجِع"}</span></td></tr>`).join("");
+      <td><select onchange="REVIEW.rows[${i}].excuse=this.value"><option value="بدون عذر"${r.excuse!=="بعذر"?" selected":""}>بدون عذر</option><option value="بعذر"${r.excuse==="بعذر"?" selected":""}>بعذر</option></select></td>
+      <td><span class="badge ${r.conf==="high"?"b-ok":"b-rev"}">${r.conf==="high"?"مؤكد":"راجِع"}</span></td></tr>`).join("");
   }
   showEl("reviewBg");
 }
@@ -773,7 +794,7 @@ function applyReview(){
       if(r.fin!=null)g.fin=cl(r.fin,w.fin);g.dirty=true;g.conf=r.conf;n++;});
     drawGrades();showMsg("gInlineMsg",`✅ تم وضع علامات (${n}) طالب في الجدول${dup?` — تنبيه: ${dup} طالب تكرر`:""}. راجع الأرقام ثم اضغط «حفظ العلامات».`,"ok");
   }else{
-    REVIEW.rows.filter(r=>r.use&&r.sid).forEach(r=>{HR_PICK.add(+r.sid);n++;});renderHrStudents();
+    REVIEW.rows.filter(r=>r.use&&r.sid).forEach(r=>{HR_PICK.add(+r.sid);HR_EXC[+r.sid]=r.excuse==="بعذر"?"بعذر":"بدون عذر";n++;});renderHrStudents();
     showMsg("hrInlineMsg",`✅ تم تحديد (${n}) طالب غائب — راجع القائمة ثم اضغط «حفظ غياب الشعبة».`,"ok");
   }
   closeReview();
@@ -795,15 +816,22 @@ function renderHrStudents(){
       ${stats?`<td${warn(s.school_abs)}>${s.school_abs??"—"}</td><td${warn(s.ajyal_abs)}>${s.ajyal_abs??"—"}</td><td>${s.tard_cnt??"—"}</td>`:""}<td>${st}</td></tr>`;}).join(""):`<tr><td colspan="7">لا نتائج.</td></tr>`;
   renderHrChips();
 }
-function toggleHr(id){const d=SESS.data||{};if((d.today_absences||[]).some(a=>+a.student_id===id))return;HR_PICK.has(id)?HR_PICK.delete(id):HR_PICK.add(id);renderHrStudents();}
+function toggleHr(id){const d=SESS.data||{};if((d.today_absences||[]).some(a=>+a.student_id===id))return;if(HR_PICK.has(id)){HR_PICK.delete(id);delete HR_EXC[id];}else HR_PICK.add(id);renderHrStudents();}
+function excOf(id){return HR_EXC[id]||$("hrExc").value||"بدون عذر";}
+function flipExc(id){HR_EXC[id]=excOf(id)==="بعذر"?"بدون عذر":"بعذر";renderHrChips();}
 function pickAllShown(){const q=normAr($("hrSearch").value);const done=new Set(((SESS.data||{}).today_absences||[]).map(a=>+a.student_id));hrPool().filter(s=>(!q||normAr(s.name).includes(q))&&!done.has(+s.id)).forEach(s=>HR_PICK.add(+s.id));renderHrStudents();}
 function renderHrChips(){$("hrCnt").textContent=HR_PICK.size;const by={};((SESS.data||{}).students||[]).forEach(s=>by[+s.id]=s);
-  $("hrChips").innerHTML=HR_PICK.size?Array.from(HR_PICK).map(id=>`<span class="chip">${esc((by[id]||{}).name||"#"+id)} <button type="button" aria-label="إزالة" onclick="toggleHr(${id})">✕</button></span>`).join(""):`<span class="muted" style="font-size:14px;font-weight:700;">لم يُحدد غائبون بعد.</span>`;}
+  $("hrChips").innerHTML=HR_PICK.size?Array.from(HR_PICK).map(id=>`<span class="chip">${esc((by[id]||{}).name||"#"+id)} <button type="button" title="تبديل العذر" onclick="flipExc(${id})">(${excOf(id)})</button> <button type="button" aria-label="إزالة" onclick="toggleHr(${id})">✕</button></span>`).join(""):`<span class="muted" style="font-size:14px;font-weight:700;">لم يُحدد غائبون بعد.</span>`;}
 async function saveHrAbsence(){
   const ids=Array.from(HR_PICK);if(!ids.length){showMsg("hrInlineMsg","⚠️ حدّد طالباً واحداً على الأقل.","warn");return;}
   const btn=$("btnSaveHr");btn.disabled=true;
-  try{const r=await rpc("teacher_portal_submit_homeroom_absence",{p_identifier:SESS.ident,p_pin:SESS.pin,p_section_id:+$("hrSecSel").value,p_student_ids:ids,p_date:$("hrDate").value,p_excuse:$("hrExc").value});
-    if(!r.ok){showMsg("hrInlineMsg",r.message,"err");return;}HR_PICK.clear();enterApp(r);showMsg("hrInlineMsg",r.action_message||"✅ تم الحفظ.","ok");}
+  try{const groups={};ids.forEach(id=>{const e=excOf(id);(groups[e]=groups[e]||[]).push(id);});
+    let last=null;const msgs=[];
+    for(const ex of Object.keys(groups)){
+      const r=await rpc("teacher_portal_submit_homeroom_absence",{p_identifier:SESS.ident,p_pin:SESS.pin,p_section_id:+$("hrSecSel").value,p_student_ids:groups[ex],p_date:$("hrDate").value,p_excuse:ex});
+      if(!r.ok){showMsg("hrInlineMsg",r.message,"err");if(last)enterApp(last);return;}
+      last=r;msgs.push(`${ex}: ${groups[ex].length}`);}
+    HR_PICK.clear();HR_EXC={};enterApp(last);showMsg("hrInlineMsg",(last.action_message||"✅ تم الحفظ.")+(msgs.length>1?" ("+msgs.join(" • ")+")":""),"ok");}
   catch(e){showMsg("hrInlineMsg","❌ "+e.message,"err");}
   finally{btn.disabled=false;}
 }
@@ -811,13 +839,32 @@ async function undoHr(id){if(!confirm("التراجع عن تسجيل غياب �
   try{const r=await rpc("teacher_portal_undo_homeroom_absence",{p_identifier:SESS.ident,p_pin:SESS.pin,p_record_id:id});if(!r.ok){showMsg("hrInlineMsg",r.message,"err");return;}enterApp(r);showMsg("hrInlineMsg",r.action_message,"ok");}
   catch(e){showMsg("hrInlineMsg","❌ "+e.message,"err");}}
 function runHrVoice(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){showMsg("hrInlineMsg","⚠️ المتصفح لا يدعم الإملاء الصوتي.","warn");return;}
-  const rec=new SR();rec.lang="ar-JO";showMsg("hrInlineMsg","🎤 قل أسماء الغائبين وافصل بينها بتوقف قصير...","info");
-  rec.onresult=ev=>{const txt=(ev.results[0]&&ev.results[0][0].transcript)||"";const pool=hrPool().map(s=>({id:+s.id,name:s.name}));
-    const parts=txt.split(/[,،]|\s+و(?=\s)|\s+ثم\s+/).map(x=>x.trim()).filter(x=>x.length>=3);
-    const rows=parts.map(p=>{const m=matchName(p,pool);return {paper_name:p,sid:m.sid,conf:m.conf};});
-    if(!rows.length){showMsg("hrInlineMsg",`🎤 سمعت «${txt}» ولم أتعرّف على أسماء.`,"warn");return;}openReview("absence",rows,"🎤 مراجعة الأسماء المسموعة");};
-  rec.onerror=e=>showMsg("hrInlineMsg","⚠️ تعذر الاستماع: "+(e.error||""),"warn");rec.start();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){showMsg("hrInlineMsg","⚠️ المتصفح لا يدعم الإملاء الصوتي — استخدم Chrome.","warn");return;}
+  const btn=$("btnHrVoice");
+  if(HR_VOICE.on){HR_VOICE.on=false;try{HR_VOICE.rec.stop();}catch(e){}btn.textContent="🎤 إملاء أسماء الغائبين";btn.classList.remove("mic-on");finishHrVoice();return;}
+  const rec=new SR();rec.lang="ar-JO";rec.continuous=true;rec.interimResults=true;HR_VOICE={rec,on:true,buf:""};
+  btn.textContent="⏹️ انتهيت — راجِع ما قلته";btn.classList.add("mic-on");
+  showMsg("hrInlineMsg","🎤 تحدّث بحرية، مثل: «محمد أحمد خالد وسمير خالد بعذر، ويزن عمر بدون عذر» ثم اضغط «انتهيت».","info");
+  rec.onresult=ev=>{let fin="",tmp="";for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t+" ";else tmp+=t;}
+    if(fin)HR_VOICE.buf+=fin;showMsg("hrInlineMsg","🎤 "+(HR_VOICE.buf+tmp).trim(),"info");};
+  rec.onerror=e=>{if(e.error!=="no-speech")showMsg("hrInlineMsg","⚠️ تعذر الاستماع: "+(e.error||""),"warn");};
+  rec.onend=()=>{if(HR_VOICE.on){try{rec.start();}catch(e){}}};
+  try{rec.start();}catch(e){}
+}
+async function finishHrVoice(){
+  const txt=(HR_VOICE.buf||"").trim();const pool=hrPool().map(s=>({id:+s.id,name:s.name}));
+  if(!txt){showMsg("hrInlineMsg","ℹ️ لم يُسمع شيء.","info");return;}
+  if(ui().allow_ai_voice_input!==false){
+    showMsg("hrInlineMsg","⏳ جاري فهم ما قلته بالذكاء الاصطناعي...","info");
+    try{const d=await aiCall({scan_mode:"voice_absence",transcript:txt,students:pool,default_excuse:$("hrExc").value});
+      const rows=aiRowsToReview(d,pool);hideEl("hrInlineMsg");
+      if(rows.length){openReview("absence",rows,"🎤 مراجعة الغائبين من الإملاء");return;}
+    }catch(e){showMsg("hrInlineMsg","ℹ️ تعذر الفهم الذكي ("+e.message+") — سأستخدم الفهم المحلي.","warn");}
+  }
+  const parts=txt.split(/[,،]|\s+و(?=\s)|\s+ثم\s+/).map(x=>x.trim()).filter(x=>x.length>=3);
+  const rows=parts.map(p=>{const m=matchName(p,pool);return {paper_name:p,sid:m.sid,conf:m.conf};});
+  if(!rows.length){showMsg("hrInlineMsg",`🎤 سمعت «${txt}» ولم أتعرّف على أسماء.`,"warn");return;}
+  openReview("absence",rows,"🎤 مراجعة الأسماء المسموعة");
 }
 
 /* ---------------- الملف الوظيفي ---------------- */
@@ -869,6 +916,13 @@ $("inIdent").addEventListener("keydown",e=>{if(e.key==="Enter")checkAccount();})
 $("inPin").addEventListener("keydown",e=>{if(e.key==="Enter")loginPin();});
 $("inPin2").addEventListener("keydown",e=>{if(e.key==="Enter")activatePin();});
 window.addEventListener("beforeunload",e=>{if(hasDirty()){e.preventDefault();e.returnValue="";}});
+async function silentRefresh(){
+  if(!SESS.pin||window.__EDUFLOW_PREVIEW_PAYLOAD__||hasDirty()||HR_PICK.size||REVIEW||VOICE.on||HR_VOICE.on)return;
+  try{const r=await rpc("teacher_portal_login_pin",{p_identifier:SESS.ident,p_pin:SESS.pin});LAST_SYNC=Date.now();
+    if(r&&r.ok)enterApp(r);else if(r&&r.status&&r.status!=="wrong_pin"){logout(true);showMsg("authMsg",r.message||"","warn");}}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-LAST_SYNC>60000)silentRefresh();});
+setInterval(()=>{if(document.visibilityState==="visible"&&Date.now()-LAST_SYNC>5*60000)silentRefresh();},60000);
 if(window.__EDUFLOW_PREVIEW_PAYLOAD__){SESS.ident="preview";SESS.pin="0000";enterApp(window.__EDUFLOW_PREVIEW_PAYLOAD__);}
 else if(window.__EDUFLOW_PREVIEW_AUTH_CFG__){const pc=window.__EDUFLOW_PREVIEW_AUTH_CFG__;if(pc.allow_theme_toggle===false)hideEl("btnTheme");if(pc.portal_enabled===false)showMsg("authMsg",pc.closed_message||"🔒 البوابة مغلقة مؤقتاً.","warn");}
 </script>
