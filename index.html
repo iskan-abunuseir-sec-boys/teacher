@@ -173,12 +173,20 @@ td.cell-today{background:var(--soft) !important;}
     </div>
 
     <div id="stepRecover" class="hidden">
-      <div class="msg msg-info">🔑 سيصلك رمز مؤقت جديد في رسائل ديسكورد الخاصة بعد التحقق من تاريخ ميلادك.</div>
+      <div class="msg msg-info">🔑 سيصلك رمز مؤقت جديد في رسائل ديسكورد الخاصة بعد التحقق من هويتك.</div>
+      <div id="rcSecondBox" class="hidden">
+        <label id="lblRcSecond" for="rcSecond">🆔 الرقم الوطني:</label>
+        <input id="rcSecond" type="tel" inputmode="numeric" autocomplete="off">
+      </div>
       <label>🎂 تاريخ الميلاد:</label>
       <div class="bdate-grid">
         <select id="rcDay" aria-label="اليوم"></select>
         <select id="rcMonth" aria-label="الشهر"></select>
         <select id="rcYear" aria-label="السنة"></select>
+      </div>
+      <div id="rcPhoneBox" class="hidden">
+        <label for="rcPhone4">📱 آخر 4 أرقام من رقم هاتفك المسجّل في المدرسة:</label>
+        <input id="rcPhone4" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
       </div>
       <button type="button" class="btn btn-full" id="btnRecover" onclick="requestRecovery()">📨 إرسال رمز جديد إلى ديسكورد</button>
       <button type="button" class="btn btn-sec btn-full" onclick="backToPin()">↩️ رجوع</button>
@@ -212,7 +220,10 @@ td.cell-today{background:var(--soft) !important;}
     <div id="mainBanner" class="msg hidden"></div>
     
     <!-- v76: تأكيد الإسناد وطلب تعديله -->
-    <style>#efAsgCur label{display:flex!important;align-items:center;gap:8px;margin:3px 0;}#efAsgCur input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;margin:0!important;flex:0 0 auto;}</style>
+    <style>#efAsgCur label,#efAsgOkBar label{display:flex!important;align-items:center;gap:8px;margin:3px 0;}#efAsgCur input[type=checkbox],#efAsgOkBar input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;margin:0!important;flex:0 0 auto;}</style>
+    <div id="efAsgOkBar" class="card hidden" style="margin:10px 0;padding:8px 16px;">
+      <label style="font-weight:900;color:var(--ok);cursor:pointer;"><input type="checkbox" id="efAsgShow" onchange="efAsgShowToggle()"> ✅ إسنادك مؤكَّد — عرض التفاصيل</label>
+    </div>
     <details id="efAsgCard" class="card hidden" style="margin:10px 0;">
       <summary style="cursor:pointer;font-weight:900;font-size:17px;color:var(--primary);">📋 إسنادي: تربية الصف والمواد والشعب <span id="efAsgBadge"></span></summary>
       <div id="efAsgBody" style="margin-top:8px;"></div>
@@ -263,6 +274,13 @@ td.cell-today{background:var(--soft) !important;}
       <h3>📅 جدول حصصي الأسبوعي</h3>
       <div class="tbl-wrap"><table><thead id="ttHead"></thead><tbody id="ttBody"></tbody></table></div>
       <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="window.print()">🖨️ طباعة الجدول</button></div>
+    </div>
+
+    <!-- v89: الامتحانات -->
+    <div id="panelExams" class="card hidden">
+      <h3>📝 امتحاناتي ومراقباتي</h3>
+      <div id="exBody"><div class="muted">...</div></div>
+      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" onclick="loadExams(true)">🔄 تحديث</button><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="window.print()">🖨️ طباعة</button></div>
     </div>
 
     <!-- المناوبة -->
@@ -523,20 +541,45 @@ async function loginPin(){
   catch(e){showMsg("authMsg","❌ "+e.message,"err");}
   finally{$("btnLogin").disabled=false;}
 }
-function showRecover(){hideEl("stepPin");hideEl("authMsg");showEl("stepRecover");}
+/* v88: الاسترجاع يطلب المعرّف الآخر (الوطني ⇄ الوزاري) + تاريخ الميلاد (+ آخر 4 أرقام من الهاتف إن فعّلتها الإدارة) */
+let REC={second:"",phone4:false,v2:true};
+async function showRecover(){
+  hideEl("stepPin");hideEl("authMsg");$("rcSecond").value="";$("rcPhone4").value="";
+  REC={second:"",phone4:false,v2:true};
+  try{const q=await rpc("portal_recovery_requirements",{p_portal:"teacher",p_identifier:SESS.ident});
+    if(q&&q.ok){REC.second=q.second||"";REC.phone4=!!q.need_phone4;}else if(q&&q.message){showMsg("authMsg",q.message,"err");}}
+  catch(e){REC.v2=false;}
+  $("lblRcSecond").textContent=REC.second==="ministry_id"?"🏛️ رقمك الوزاري:":"🆔 رقمك الوطني:";
+  setVis("rcSecondBox",!!REC.second);setVis("rcPhoneBox",REC.phone4);showEl("stepRecover");
+}
 async function requestRecovery(){
   const d=$("rcDay").value,m=$("rcMonth").value,y=$("rcYear").value;
+  const sec=toEn($("rcSecond").value).replace(/\D/g,""),ph=toEn($("rcPhone4").value).replace(/\D/g,"");
+  if(REC.second&&sec.length<4){showMsg("authMsg",REC.second==="ministry_id"?"⚠️ أدخل رقمك الوزاري.":"⚠️ أدخل رقمك الوطني.","warn");return;}
   if(!d||!m||!y){showMsg("authMsg","⚠️ اختر اليوم والشهر والسنة.","warn");return;}
+  if(REC.phone4&&ph.length!==4){showMsg("authMsg","⚠️ أدخل آخر 4 أرقام من هاتفك.","warn");return;}
   $("btnRecover").disabled=true;
-  try{const r=await rpc("portal_request_pin_recovery",{p_portal:"teacher",p_identifier:SESS.ident,p_birth_date:`${y}-${m}-${d}`});
+  try{const r=REC.v2?await rpc("portal_request_pin_recovery_v2",{p_portal:"teacher",p_identifier:SESS.ident,p_second:sec,p_birth_date:`${y}-${m}-${d}`,p_phone4:ph})
+                    :await rpc("portal_request_pin_recovery",{p_portal:"teacher",p_identifier:SESS.ident,p_birth_date:`${y}-${m}-${d}`});
     showMsg("authMsg",r.message||"",r.ok?"ok":"err"); if(r.ok){hideEl("stepRecover");showEl("stepPin");}}
   catch(e){showMsg("authMsg","❌ "+e.message,"err");}
   finally{$("btnRecover").disabled=false;}
 }
+/* v88: نافذة تأكيد عربية (نعم / إلغاء) بدل نافذة المتصفح الإنجليزية */
+function efAsk(msg,yes,no){return new Promise(res=>{
+  const bg=document.createElement("div");bg.className="modal-bg";bg.style.alignItems="center";bg.style.zIndex="90";
+  bg.innerHTML='<div class="modal" role="dialog" aria-modal="true" style="max-width:460px;text-align:center;"><div style="font-size:17px;font-weight:900;line-height:1.9;margin:6px 0 14px;"></div><div class="toolbar" style="justify-content:center;"><button type="button" class="btn btn-ok" data-a="1"></button><button type="button" class="btn btn-sec" data-a="0"></button></div></div>';
+  bg.querySelector(".modal div").textContent=String(msg||"");
+  const by=bg.querySelector('[data-a="1"]'),bn=bg.querySelector('[data-a="0"]');by.textContent=yes||"✅ نعم";bn.textContent=no||"✖️ إلغاء";
+  const done=v=>{document.removeEventListener("keydown",kh);bg.remove();res(v);};
+  const kh=e=>{if(e.key==="Escape")done(false);};
+  by.onclick=()=>done(true);bn.onclick=()=>done(false);bg.addEventListener("click",e=>{if(e.target===bg)done(false);});
+  document.addEventListener("keydown",kh);document.body.appendChild(bg);setTimeout(()=>{try{bn.focus();}catch(x){}},30);
+});}
 function hasDirty(){return G.rows.some(r=>r.dirty);}
-function logout(force){
-  if(!force&&hasDirty()&&!confirm("لديك علامات غير محفوظة. هل تريد الخروج دون حفظ؟"))return;
-  stopMic();SESS={ident:"",pin:"",data:null,tab:""};G={assign:null,rows:[],sem:""};HR_PICK.clear();
+async function logout(force){
+  if(!force&&hasDirty()&&!(await efAsk("لديك علامات غير محفوظة. هل تريد الخروج دون حفظ؟")))return;
+  stopMic();SESS={ident:"",pin:"",data:null,tab:""};EXD=null;G={assign:null,rows:[],sem:""};HR_PICK.clear();
   hideEl("appSec");hideEl("btnLogout");hideEl("btnChangePin");showEl("authSec");resetAuth();
 }
 function bumpIdle(){clearTimeout(IDLE_T);if(!SESS.pin)return;IDLE_T=setTimeout(()=>{logout(true);showMsg("authMsg","🔒 تم تسجيل الخروج تلقائياً بعد 20 دقيقة من عدم النشاط.","info");},20*60*1000);}
@@ -576,6 +619,7 @@ function enterApp(p){
   if(u.allow_home_dashboard!==false)tabs.push(["home","🏠 الرئيسية"]);
   if(u.allow_view_timetable!==false)tabs.push(["tt","📅 جدولي"]);
   if(u.allow_view_duty!==false)tabs.push(["duty","🛡️ مناوباتي"]);
+  if(u.show_exams!==false)tabs.push(["exams","📝 الامتحانات"]);
   if(u.allow_grades_entry!==false&&(p.assignments||[]).length)tabs.push(["grades","📝 رصد العلامات"]);
   if(u.allow_homeroom_absence!==false&&hrs.length)tabs.push(["hr","📋 غياب شعبتي"]);
   if(u.show_hr_profile&&p.hr_profile)tabs.push(["hrp","🗂️ ملفي الوظيفي"]);
@@ -596,14 +640,44 @@ function enterApp(p){
 
   if(!SESS.tab||!tabs.some(t=>t[0]===SESS.tab))SESS.tab=tabs[0][0];
   switchTab(SESS.tab,true);
+  if(u.show_exams!==false&&!window.__EDUFLOW_PREVIEW_PAYLOAD__&&SESS.pin){EXD=null;rpc("teacher_portal_my_exams",{p_identifier:SESS.ident,p_pin:SESS.pin}).then(r=>{if(r&&r.ok){EXD=r;if(r.hidden){const tb=$("tb_exams");if(tb)tb.remove();}else if(SESS.tab==="exams")renderExams();}}).catch(()=>{});}
   renderHome();renderTimetable();renderDuty();buildGrades(false);renderHrStudents();renderHrProfile();renderVoiceCols();
 }
-function switchTab(k,silent){
-  if(!silent&&SESS.tab==="grades"&&k!=="grades"&&hasDirty()&&!confirm("لديك علامات غير محفوظة. هل تريد ترك الصفحة؟"))return;
+async function switchTab(k,silent){
+  if(!silent&&SESS.tab==="grades"&&k!=="grades"&&hasDirty()&&!(await efAsk("لديك علامات غير محفوظة. هل تريد ترك الصفحة؟")))return;
   SESS.tab=k;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));const ab=$("tb_"+k);if(ab)ab.classList.add("active");
-  const map={home:"panelHome",tt:"panelTt",duty:"panelDuty",grades:"panelGrades",hr:"panelHrAbs",hrp:"panelHrProfile",aj:"panelAjyal"};
+  const map={home:"panelHome",tt:"panelTt",duty:"panelDuty",exams:"panelExams",grades:"panelGrades",hr:"panelHrAbs",hrp:"panelHrProfile",aj:"panelAjyal"};
   Object.values(map).forEach(hideEl);showEl(map[k]);
+  if(k==="exams")loadExams(false);
   if(k!=="grades")stopMic();
+}
+/* v89: الامتحانات — تكليفات المراقبة + الجدول العام */
+let EXD=null;
+async function loadExams(force){
+  const el=$("exBody");if(!el)return;
+  if(EXD&&!force){renderExams();return;}
+  if(window.__EDUFLOW_PREVIEW_PAYLOAD__||!SESS.pin){el.innerHTML='<div class="msg msg-info">معاينة: يظهر هنا تكليفك في المراقبة وجدول الامتحانات.</div>';return;}
+  el.innerHTML='<div class="muted">⏳ جاري التحميل...</div>';
+  try{const r=await rpc("teacher_portal_my_exams",{p_identifier:SESS.ident,p_pin:SESS.pin});
+    if(!r||!r.ok){el.innerHTML='<div class="msg msg-err">'+esc((r&&r.message)||"تعذّر التحميل")+'</div>';return;}
+    EXD=r;if(r.hidden){el.innerHTML='<div class="msg msg-info">ℹ️ قسم الامتحانات غير مفعّل حالياً.</div>';const tb=$("tb_exams");if(tb)tb.remove();return;}renderExams();}
+  catch(e){el.innerHTML='<div class="msg msg-err">❌ '+esc(e.message)+'</div>';}
+}
+function renderExams(){
+  const el=$("exBody"),r=EXD||{};const today=(SESS.data&&SESS.data.today)||"";
+  const ses=(r.sessions||[]).map(x=>esc(x.name)).join("، ");
+  const du=r.duties||[],al=r.all||[];
+  const slot=n=>String(n)==="2"?"الثانية":"الأولى";
+  let h=ses?'<div class="msg msg-info">📚 '+ses+'</div>':'';
+  if(!al.length){el.innerHTML=h+'<div class="msg msg-info">ℹ️ لا يوجد جدول امتحانات منشور حالياً.</div>';return;}
+  h+='<h4 style="margin:10px 0 6px;">👮 تكليفاتي في المراقبة</h4>';
+  h+=du.length?('<div class="tbl-wrap"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الجلسة</th><th>الوقت</th><th>المهمة</th><th>القاعة</th><th>الامتحان</th></tr></thead><tbody>'
+    +du.map(d=>'<tr'+(d.date===today?' style="background:rgba(250,204,21,.25);font-weight:900;"':'')+'><td>'+esc(d.day)+'</td><td dir="ltr">'+esc(d.date)+'</td><td>'+slot(d.slot)+'</td><td dir="ltr">'+esc(d.start)+'</td><td>'+esc(d.role)+'</td><td><b>'+esc(d.hall)+'</b></td><td>'+esc(d.subjects)+'</td></tr>').join("")+'</tbody></table></div>')
+    :'<div class="msg msg-ok">✅ لا توجد تكليفات مراقبة لك حالياً.</div>';
+  h+='<h4 style="margin:14px 0 6px;">📅 جدول الامتحانات العام</h4><div class="tbl-wrap"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الجلسة</th><th>الوقت</th><th>الصف / الشعب</th><th>المادة</th></tr></thead><tbody>'
+    +al.map(d=>'<tr'+(d.date===today?' style="background:rgba(250,204,21,.25);font-weight:900;"':'')+'><td>'+esc(d.day)+'</td><td dir="ltr">'+esc(d.date)+'</td><td>'+slot(d.slot)+'</td><td dir="ltr">'+esc(d.start)+'</td><td>'+esc(d.label)+'</td><td>'+esc(d.subject)+'</td></tr>').join("")+'</tbody></table></div>';
+  if(r.updated)h+='<div class="muted" style="margin-top:6px;">آخر تحديث: <span dir="ltr">'+esc(r.updated)+'</span></div>';
+  el.innerHTML=h;
 }
 
 /* ---------------- الحصص والجرس ---------------- */
@@ -669,7 +743,7 @@ function renderDuty(){
 /* ---------------- رصد العلامات ---------------- */
 function curAssign(){const a=(SESS.data&&SESS.data.assignments)||[];return a[+$("gAssignSel").value||0]||null;}
 function W(){const a=G.assign||{};return {mid:+a.w_mid||30,part:+a.w_part||30,fin:+a.w_fin||40};}
-function onAssignChange(){if(hasDirty()&&!confirm("لديك علامات غير محفوظة. هل تريد التبديل دون حفظ؟")){return;}G.sem=$("gSemSel").value;buildGrades(true);}
+async function onAssignChange(){if(hasDirty()&&!(await efAsk("لديك علامات غير محفوظة. هل تريد التبديل دون حفظ؟"))){return;}G.sem=$("gSemSel").value;buildGrades(true);}
 function buildGrades(){
   const d=SESS.data||{},u=ui();G.assign=curAssign();G.sem=$("gSemSel").value;
   const open=u.grades_open!==false;
@@ -904,7 +978,7 @@ async function saveHrAbsence(){
   catch(e){showMsg("hrInlineMsg","❌ "+e.message,"err");}
   finally{btn.disabled=false;}
 }
-async function undoHr(id){if(!confirm("التراجع عن تسجيل غياب هذا الطالب اليوم؟"))return;
+async function undoHr(id){if(!(await efAsk("التراجع عن تسجيل غياب هذا الطالب اليوم؟")))return;
   try{const r=await rpc("teacher_portal_undo_homeroom_absence",{p_identifier:SESS.ident,p_pin:SESS.pin,p_record_id:id});if(!r.ok){showMsg("hrInlineMsg",r.message,"err");return;}enterApp(r);showMsg("hrInlineMsg",r.action_message,"ok");}
   catch(e){showMsg("hrInlineMsg","❌ "+e.message,"err");}}
 function runHrVoice(){
@@ -1010,12 +1084,19 @@ function ef76Render(){
   else{
     card.classList.remove("hidden");
     const lr=r.last_request||null,pend=lr&&lr.status==="pending";
-    let badge="";if(pend)badge='<span style="color:#b45309;">⏳ طلب تعديل بانتظار الإدارة</span>';else if(r.confirmed_at)badge='<span style="color:#047857;">✅ مؤكَّد</span>';else badge='<span style="color:#dc2626;">⚠️ يرجى التأكيد</span>';
+    /* v88: بعد التأكيد تختفي البطاقة ويبقى سطر «إسنادك مؤكَّد»؛ تعود فقط إذا تغيّر الإسناد */
+    const sig=ef88AsgSig(snap),sk="efAsgSig_"+String(SESS.ident||""),old=ef88Get(sk);
+    const apprAfter=!!(lr&&lr.status==="approved"&&lr.processed_at&&r.confirmed_at&&String(lr.processed_at)>String(r.confirmed_at));
+    const changed=!!(r.confirmed_at&&((old&&old!==sig)||apprAfter));
+    const okNow=!!(r.confirmed_at&&!pend&&!changed);
+    if(r.confirmed_at&&!old&&!changed)ef88Set(sk,sig);
+    let badge="";if(pend)badge='<span style="color:#b45309;">⏳ طلب تعديل بانتظار الإدارة</span>';else if(changed)badge='<span style="color:#dc2626;">⚠️ تغيّر إسنادك — يرجى التأكيد</span>';else if(r.confirmed_at)badge='<span style="color:#047857;">✅ مؤكَّد</span>';else badge='<span style="color:#dc2626;">⚠️ يرجى التأكيد</span>';
     document.getElementById("efAsgBadge").innerHTML=badge;
-    if(!r.confirmed_at&&!pend)card.open=true;
-    let h='<div style="margin:4px 0;"><b>👨‍🏫 مربي الصف:</b> '+(hrs.length?hrs.map(x=>ef76Esc(x.section_name)).join("، "):"— لا يوجد")+'</div>';
-    h+='<div style="margin:4px 0;"><b>📚 المواد والشعب:</b></div>';
-    h+=asg.length?('<ul style="margin:2px 18px;">'+asg.map(a=>'<li>'+ef76Esc(a.subject_name)+' — '+ef76Esc(a.section_name)+'</li>').join("")+'</ul>'):'<div class="muted">لا يوجد إسناد مسجّل.</div>';
+    const bar=document.getElementById("efAsgOkBar"),shw=document.getElementById("efAsgShow");
+    if(okNow){bar.classList.remove("hidden");if(!shw.checked){card.classList.add("hidden");}else{card.open=true;}}
+    else{bar.classList.add("hidden");shw.checked=false;if(!pend)card.open=true;}
+    let h='<div style="margin:4px 0;"><b>👨‍🏫 مربي الصف:</b> '+(hrs.length?hrs.map(x=>ef76Esc(x.section_name)).join("، "):"لا يوجد")+'</div>';
+    h+=asg.length?('<div style="margin:4px 0;"><b>📚 المواد والشعب:</b></div><ul style="margin:2px 18px;">'+asg.map(a=>'<li>'+ef76Esc(a.subject_name)+' — '+ef76Esc(a.section_name)+'</li>').join("")+'</ul>'):'<div style="margin:4px 0;"><b>📚 المواد والشعب:</b> لا يوجد</div>';
     if(lr&&lr.status!=="pending"&&lr.processed_at){h+='<div class="muted" style="font-size:13.5px;">آخر طلب تعديل: '+(lr.status==="approved"?"✅ اعتُمد":"❌ لم يُعتمد")+(lr.admin_note?(" — "+ef76Esc(lr.admin_note)):"")+'</div>';}
     if(r.confirmed_at){h+='<div class="muted" style="font-size:13.5px;">آخر تأكيد: ⁦'+ef76Esc(String(r.confirmed_at).slice(0,10))+'⁩</div>';}
     document.getElementById("efAsgBody").innerHTML=h;
@@ -1027,9 +1108,16 @@ function ef76Render(){
   const u=document.getElementById("efAjUser");if(u&&!u.value)u.value=r.ajyal_username||"";
   const p=document.getElementById("efAjPass");if(p)p.placeholder=r.has_ajyal_password?"محفوظة — اتركها فارغة للإبقاء عليها":"كلمة المرور";
 }
+function ef88Get(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}}
+function ef88Set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function ef88AsgSig(snap){snap=snap||{};const h=(snap.homerooms||[]).map(x=>String(x.section_id)).sort().join(","),a=(snap.assignments||[]).map(x=>String(x.section_id)+":"+String(x.subject_name||"")).sort().join("|");return h+"#"+a;}
+function ef88Toast(t,ok){try{const d=document.createElement("div");d.textContent=String(t||"");d.style.cssText="position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);z-index:95;background:"+(ok===false?"#b91c1c":"#15803d")+";color:#fff;font-weight:900;font-size:18px;padding:16px 26px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center;";document.body.appendChild(d);setTimeout(()=>{try{d.remove();}catch(e){}},2800);}catch(e){}}
+function efAsgShowToggle(){const c=document.getElementById("efAsgCard"),on=document.getElementById("efAsgShow").checked;if(on){c.classList.remove("hidden");c.open=true;}else{c.classList.add("hidden");}}
 async function efAsgConfirm(){
-  if(!confirm("هل تؤكد أنك مربي الصف للشعب المذكورة وأنك تدرّس هذه المواد والشعب؟"))return;
-  try{const r=await rpc("teacher_portal_confirm_assignments",{p_identifier:SESS.ident,p_pin:SESS.pin});ef76Msg("efAsgMsg",r.message||"",r.ok?"ok":"err");if(r.ok)ef76Load();}catch(e){ef76Msg("efAsgMsg","❌ "+e.message,"err");}
+  const ask=(typeof efAsk==="function")?efAsk("هل تؤكد أنك مربي الصف للشعب المذكورة وأنك تدرّس هذه المواد والشعب؟","✅ نعم، أؤكد","✖️ إلغاء"):Promise.resolve(confirm("هل تؤكد؟"));
+  if(!(await ask))return;
+  try{const r=await rpc("teacher_portal_confirm_assignments",{p_identifier:SESS.ident,p_pin:SESS.pin});ef76Msg("efAsgMsg",r.message||"",r.ok?"ok":"err");
+    if(r.ok){ef88Toast(r.message||"✅ تم تأكيد إسنادك.");ef88Set("efAsgSig_"+String(SESS.ident||""),ef88AsgSig((EF76.st||{}).snapshot));const s=document.getElementById("efAsgShow");if(s)s.checked=false;ef76Load();}}catch(e){ef76Msg("efAsgMsg","❌ "+e.message,"err");}
 }
 function efAsgToggleChange(show){
   const box=document.getElementById("efAsgChange");const on=(show===undefined)?box.classList.contains("hidden"):!!show;
@@ -1077,7 +1165,7 @@ async function efAjSaveCred(){
   try{const r=await rpc("teacher_portal_save_ajyal_account",{p_identifier:SESS.ident,p_pin:SESS.pin,p_username:u,p_password:p});document.getElementById("efAjPass").value="";ef76Msg("efAjCredMsg",r.message||"",r.ok?"ok":"err");if(r.ok)ef76Load();}catch(e){ef76Msg("efAjCredMsg","❌ "+e.message,"err");}
 }
 async function efAjDelCred(){
-  if(!confirm("حذف حساب أجيال المحفوظ؟"))return;
+  if(!(await ((typeof efAsk==="function")?efAsk("حذف حساب أجيال المحفوظ؟","🗑️ نعم، احذف","✖️ إلغاء"):Promise.resolve(confirm("حذف؟")))))return;
   try{const r=await rpc("teacher_portal_delete_ajyal_account",{p_identifier:SESS.ident,p_pin:SESS.pin});document.getElementById("efAjUser").value="";ef76Msg("efAjCredMsg",r.message||"",r.ok?"ok":"err");if(r.ok)ef76Load();}catch(e){ef76Msg("efAjCredMsg","❌ "+e.message,"err");}
 }
 async function efAjLoginTool(){
