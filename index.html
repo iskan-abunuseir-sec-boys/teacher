@@ -262,11 +262,14 @@ td.cell-today{background:var(--soft) !important;}
         <div class="tile duty"><div class="t-h">🛡️ مناوبة اليوم</div><div class="t-v" id="hDuty">—</div><div class="t-s" id="hDutySub"></div></div>
         <div class="tile" id="hHrTile"><div class="t-h">🏫 مربي صف</div><div class="t-v" id="hHr">—</div><div class="t-s" id="hHrSub"></div></div>
       </div>
-      <div class="card" style="margin-top:12px;">
+      <div id="hExamTop"></div>
+      <div class="card" id="hClassesCard" style="margin-top:12px;">
         <h3>📚 حصصي اليوم (<span id="hDayName"></span>)</h3>
         <div id="hChanges"></div>
         <div class="tbl-wrap"><table><thead><tr><th>الحصة</th><th>الوقت</th><th>الشعبة</th><th>المبحث</th><th>ملاحظة</th></tr></thead><tbody id="hTodayBody"></tbody></table></div>
       </div>
+      <div id="hExamBottom"></div>
+      <div class="card hidden" id="hExamCard" style="margin-top:12px;"><h3 id="hExamTitle">📝 امتحانات اليوم</h3><div id="hExamBody"></div></div>
     </div>
 
     <!-- الجدول -->
@@ -284,6 +287,13 @@ td.cell-today{background:var(--soft) !important;}
     </div>
 
     <!-- المناوبة -->
+    <!-- v98: مواقيت الحصص -->
+    <div id="panelBells" class="card hidden">
+      <h3>⏰ مواقيت الحصص والاستراحات</h3>
+      <div id="bellsBody"><div class="muted">...</div></div>
+      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="window.print()">🖨️ طباعة</button></div>
+    </div>
+
     <div id="panelDuty" class="card hidden">
       <h3>🛡️ مناوباتي الأسبوعية</h3>
       <div id="dutyToday"></div>
@@ -440,9 +450,26 @@ td.cell-today{background:var(--soft) !important;}
 
   <input id="camFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="onImagePicked(this)">
 
+<div class="no-print" style="text-align:center;margin:10px 0 0;"><button type="button" onclick="efShowPrivacy()" style="background:none;border:1.5px solid currentColor;border-radius:10px;padding:5px 14px;font-weight:900;font-size:14px;cursor:pointer;color:inherit;opacity:.9;">🔒 الخصوصية وحماية البيانات</button></div>
+<div id="efPrivacyBox" class="no-print" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.62);align-items:center;justify-content:center;padding:14px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#ffffff;color:#0f172a;max-width:640px;width:100%;max-height:86vh;overflow:auto;border-radius:16px;border:3px solid #1e3a8a;padding:16px 20px;direction:rtl;text-align:right;line-height:1.9;font-size:15.5px;">
+    <div style="font-size:20px;font-weight:900;color:#1e3a8a;margin-bottom:6px;">🔒 إشعار الخصوصية وحماية البيانات</div>
+    <div><b id="efPrivSchool">المدرسة</b> مسؤولة عن البيانات المعروضة في هذه البوابة، وتعالجها وفق قانون حماية البيانات الشخصية الأردني رقم (24) لسنة 2023.</div>
+    <div style="margin-top:6px;"><b>ما البيانات؟</b> بيانات التعريف المدرسية، والحضور والغياب والتأخير، والعلامات والامتحانات، والسلوك، وجداول الحصص، وأرقام التواصل.</div>
+    <div><b>لماذا؟</b> لتسيير العملية التعليمية والإدارية ومتابعة الطالب والتواصل مع ولي الأمر فقط، ولا تُستعمل لأي غرض تجاري ولا تُباع.</div>
+    <div><b>من يراها؟</b> صاحب الحساب نفسه، والمخوَّلون من كادر المدرسة حسب صلاحياتهم، والجهات الرسمية المختصة عند الطلب القانوني.</div>
+    <div><b>الحماية:</b> اتصال مشفَّر، ورمز دخول خاص بكل حساب يُحفظ مُجزّأً (Hash) لا يُقرأ، ونسخ احتياطية محمية، وسجل تدقيق للعمليات الحساسة.</div>
+    <div><b>مدة الحفظ:</b> طوال فترة الدراسة أو العمل في المدرسة، ثم تُؤرشف أو تُحذف وفق تعليمات وزارة التربية والتعليم.</div>
+    <div><b>حقوقك:</b> الاطلاع على بياناتك وطلب تصحيح الخطأ منها عبر إدارة المدرسة. لا تشارك رمز دخولك مع أحد، وأبلغ المدرسة فوراً إن اشتبهت بدخول غيرك إلى حسابك.</div>
+    <div style="text-align:center;margin-top:12px;"><button type="button" onclick="document.getElementById('efPrivacyBox').style.display='none'" style="background:#1e3a8a;color:#fff;border:none;border-radius:10px;padding:7px 26px;font-weight:900;font-size:16px;cursor:pointer;">✔️ فهمت</button></div>
+  </div>
+</div>
+<script>
+function efShowPrivacy(){try{var h=document.getElementById("hdrSchool");var s=document.getElementById("efPrivSchool");if(h&&s&&h.textContent.trim()&&h.textContent.indexOf("__")<0)s.textContent=h.textContent.trim();}catch(e){}document.getElementById("efPrivacyBox").style.display="flex";}
+</script>
   <div class="footer">
     <div><b>EduFlow | Integrated School ERP System</b></div>
-    <div>برمجة وإشراف: الدكتور عمّار القواقنة | Programmed &amp; Supervised by: Dr. Ammar Al-Qwaqneh</div>
+    <div>فكرة وتصميم وبرمجة وإشراف: الدكتور عمّار إبراهيم القواقنة | Concept, Design, Programming &amp; Supervision: Dr. Ammar Ibrahim Alqwaqneh</div>
     <div dir="ltr">© 2026 Copyright. All Rights Reserved</div>
   </div>
 </div>
@@ -453,6 +480,7 @@ const SB_KEY = "sb_publishable_vm4CFBsTg3PN5Exg_OaIcw_w-II1FpR";
 const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
 const P_LABELS = {1:"الأولى",2:"الثانية",3:"الثالثة",4:"الرابعة",5:"الخامسة",6:"السادسة",7:"السابعة",8:"الثامنة"};
 let SESS = {ident:"", pin:"", data:null, tab:""};
+let PHASE = null; // v95: مرحلة الدوام (امتحانات / ما بعد الامتحانات) — تأتي من EduFlow
 let G = {assign:null, rows:[], sem:""};
 let HR_PICK = new Set();
 let HR_EXC = {};
@@ -579,7 +607,7 @@ function efAsk(msg,yes,no){return new Promise(res=>{
 function hasDirty(){return G.rows.some(r=>r.dirty);}
 async function logout(force){
   if(!force&&hasDirty()&&!(await efAsk("لديك علامات غير محفوظة. هل تريد الخروج دون حفظ؟")))return;
-  stopMic();SESS={ident:"",pin:"",data:null,tab:""};EXD=null;G={assign:null,rows:[],sem:""};HR_PICK.clear();
+  stopMic();SESS={ident:"",pin:"",data:null,tab:""};EXD=null;BELLS=null;G={assign:null,rows:[],sem:""};HR_PICK.clear();
   hideEl("appSec");hideEl("btnLogout");hideEl("btnChangePin");showEl("authSec");resetAuth();
 }
 function bumpIdle(){clearTimeout(IDLE_T);if(!SESS.pin)return;IDLE_T=setTimeout(()=>{logout(true);showMsg("authMsg","🔒 تم تسجيل الخروج تلقائياً بعد 20 دقيقة من عدم النشاط.","info");},20*60*1000);}
@@ -618,6 +646,7 @@ function enterApp(p){
   const tabs=[];
   if(u.allow_home_dashboard!==false)tabs.push(["home","🏠 الرئيسية"]);
   if(u.allow_view_timetable!==false)tabs.push(["tt","📅 جدولي"]);
+  if(u.show_bell_times!==false)tabs.push(["bells","⏰ المواقيت"]);  // v98
   if(u.allow_view_duty!==false)tabs.push(["duty","🛡️ مناوباتي"]);
   if(u.show_exams!==false)tabs.push(["exams","📝 الامتحانات"]);
   if(u.allow_grades_entry!==false&&(p.assignments||[]).length)tabs.push(["grades","📝 رصد العلامات"]);
@@ -640,17 +669,36 @@ function enterApp(p){
 
   if(!SESS.tab||!tabs.some(t=>t[0]===SESS.tab))SESS.tab=tabs[0][0];
   switchTab(SESS.tab,true);
-  if(u.show_exams!==false&&!window.__EDUFLOW_PREVIEW_PAYLOAD__&&SESS.pin){EXD=null;rpc("teacher_portal_my_exams",{p_identifier:SESS.ident,p_pin:SESS.pin}).then(r=>{if(r&&r.ok){EXD=r;if(r.hidden){const tb=$("tb_exams");if(tb)tb.remove();}else if(SESS.tab==="exams")renderExams();}}).catch(()=>{});}
+  if(u.show_exams!==false&&!window.__EDUFLOW_PREVIEW_PAYLOAD__&&SESS.pin){EXD=null;rpc("teacher_portal_my_exams",{p_identifier:SESS.ident,p_pin:SESS.pin}).then(r=>{if(r&&r.ok){EXD=r;if(r.hidden){const tb=$("tb_exams");if(tb)tb.remove();}else if(SESS.tab==="exams")renderExams();renderHome();}}).catch(()=>{});}
   renderHome();renderTimetable();renderDuty();buildGrades(false);renderHrStudents();renderHrProfile();renderVoiceCols();
+  if(!window.__EDUFLOW_PREVIEW_PAYLOAD__){rpc("portal_school_phase",{}).then(r=>{if(r&&r.ok){PHASE=r;renderHome();renderDuty();}}).catch(()=>{});}
 }
 async function switchTab(k,silent){
   if(!silent&&SESS.tab==="grades"&&k!=="grades"&&hasDirty()&&!(await efAsk("لديك علامات غير محفوظة. هل تريد ترك الصفحة؟")))return;
   SESS.tab=k;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));const ab=$("tb_"+k);if(ab)ab.classList.add("active");
-  const map={home:"panelHome",tt:"panelTt",duty:"panelDuty",exams:"panelExams",grades:"panelGrades",hr:"panelHrAbs",hrp:"panelHrProfile",aj:"panelAjyal"};
+  const map={home:"panelHome",tt:"panelTt",bells:"panelBells",duty:"panelDuty",exams:"panelExams",grades:"panelGrades",hr:"panelHrAbs",hrp:"panelHrProfile",aj:"panelAjyal"};
   Object.values(map).forEach(hideEl);showEl(map[k]);
   if(k==="exams")loadExams(false);
+  if(k==="bells")loadBells();
   if(k!=="grades")stopMic();
 }
+/* v98: مواقيت الحصص (العادي أو الفترة الخاصة الفعّالة اليوم) — الاستراحات أسطر مستقلة */
+let BELLS=null;
+async function loadBells(){
+  const el=$("bellsBody");if(!el)return;
+  if(window.__EDUFLOW_PREVIEW_PAYLOAD__||!SESS.pin){el.innerHTML='<div class="msg msg-info">معاينة: تظهر هنا مواقيت الحصص والاستراحات.</div>';return;}
+  if(!BELLS){el.innerHTML='<div class="muted">⏳ جاري التحميل...</div>';try{BELLS=await rpc("portal_bell_times",{});}catch(e){el.innerHTML='<div class="msg msg-err">❌ '+esc(e.message)+'</div>';return;}}
+  el.innerHTML=efBellTableHtml(BELLS,esc);
+}
+function efBellTableHtml(r,E){
+  if(!r||!r.ok||!(r.rows||[]).length)return '<div class="msg msg-info">ℹ️ لم تُنشر مواقيت الحصص بعد.</div>';
+  const j=new Date(Date.now()+3*3600000),nm=j.getUTCHours()*60+j.getUTCMinutes();const hm=t=>{const m=/(\d{1,2}):(\d{2})/.exec(String(t||""));return m?(+m[1])*60+(+m[2]):-1;};
+  let h='<div class="msg msg-info">📋 '+E(r.name||"")+(r.date?' — <span dir="ltr">'+E(r.date)+'</span>':'')+'</div><div class="tbl-wrap"><table><thead><tr><th>الحصة</th><th>من</th><th>إلى</th><th>المدة</th></tr></thead><tbody>';
+  r.rows.forEach(x=>{const now=nm>=hm(x.s)&&nm<hm(x.e);const brk=x.t!=="p";
+    h+='<tr'+(now?' style="background:rgba(34,197,94,.25);font-weight:900;"':(brk?' style="background:rgba(148,163,184,.16);font-style:italic;"':''))+'><td>'+(brk?E(x.label):'<b>'+E(x.label)+'</b>')+(now?' 🟢':'')+'</td><td dir="ltr">'+E(x.s)+'</td><td dir="ltr">'+E(x.e)+'</td><td>'+E(x.m)+' د</td></tr>';});
+  return h+'</tbody></table></div>'+(r.note?'<div class="msg msg-info" style="margin-top:8px;">'+E(r.note)+'</div>':'');
+}
+
 /* v89: الامتحانات — تكليفات المراقبة + الجدول العام */
 let EXD=null;
 async function loadExams(force){
@@ -722,6 +770,41 @@ function renderHome(){
   $("hChanges").innerHTML=ch.length?`<div class="msg msg-warn">تعديلات اليوم:<br>${ch.map(esc).join("<br>")}</div>`:"";
   $("hTodayBody").innerHTML=plan.length?plan.map(x=>{const b=P.find(q=>q.p===x.p);const isNow=cur&&cur.p===x.p;
     return `<tr${isNow?' class="row-hi"':""}><td><b>${P_LABELS[x.p]||x.p}</b></td><td dir="ltr" style="white-space:nowrap;">${b?b.start+" - "+b.end:"—"}</td><td>${esc(x.sec)}</td><td>${esc(x.subj)}</td><td>${esc(x.note||"")}</td></tr>`;}).join(""):`<tr><td colspan="5">لا حصص لك اليوم.</td></tr>`;
+  // v95: في الامتحانات وما بعدها لا حصص ولا مناوبة
+  if(PHASE&&PHASE.suspend&&isSchoolDay){
+    $("hNow").textContent=PHASE.title||"لا حصص اليوم";$("hNowSub").textContent=PHASE.sub||"الحصص والمناوبة متوقفة في هذه المرحلة";
+    $("hNext").textContent="لا حصص في هذه المرحلة";$("hNextSub").textContent="";
+    $("hDuty").textContent="لا مناوبة";$("hDutySub").textContent="";
+    $("hChanges").innerHTML=`<div class="msg msg-info">${esc(PHASE.title||"")} — الحصص والمناوبة متوقفة.</div>`;
+    $("hTodayBody").innerHTML=`<tr><td colspan="5">لا حصص في هذه المرحلة.</td></tr>`;
+  }
+  renderHomeExams();
+}
+/* v97: امتحانات اليوم في الرئيسية — الشهرية تحت «حصصي اليوم»، والنهائية وحدها مكان الحصص */
+function exHm(t){const m=/^(\d{1,2}):(\d{2})/.exec(String(t||""));return m?(+m[1])*60+(+m[2]):null;}
+function exStatus(x,nm){const s=exHm(x.start),dur=parseInt(x.minutes,10)||0;if(s==null)return"—";
+  if(nm<s){const r=s-nm;return "⏳ يبدأ بعد "+(r>=60?Math.floor(r/60)+" س "+(r%60)+" د":r+" د");}
+  if(dur&&nm<s+dur)return "🟢 جارٍ الآن — متبقٍ "+(s+dur-nm)+" د";return "✅ انتهى";}
+function renderHomeExams(){
+  const card=$("hExamCard");if(!card)return;
+  const r=EXD,d=SESS.data||{},today=d.today||"";
+  const finalMode=!!(PHASE&&PHASE.suspend&&PHASE.phase==="exams");
+  const cc=$("hClassesCard");if(cc)cc.classList.toggle("hidden",finalMode);
+  const slotHost=finalMode?$("hExamTop"):$("hExamBottom");if(slotHost&&card.parentNode!==slotHost)slotHost.appendChild(card);
+  if(!r||!r.ok||r.hidden){if(finalMode){$("hExamTitle").textContent="📝 امتحانات اليوم";$("hExamBody").innerHTML='<div class="msg msg-info">ℹ️ '+esc(PHASE.title||"فترة الامتحانات")+' — لم يُنشر جدول الامتحانات بعد.</div>';card.classList.remove("hidden");}else card.classList.add("hidden");return;}
+  const al=(r.all||[]).slice().sort((a,b)=>(a.date+a.start+a.label).localeCompare(b.date+b.start+b.label));
+  let list=al.filter(x=>x.date===today),isToday=true;
+  if(!list.length){const n=al.find(x=>x.date>today);if(n){list=al.filter(x=>x.date===n.date);isToday=false;}}
+  if(!list.length){if(finalMode){$("hExamTitle").textContent="📝 امتحانات اليوم";$("hExamBody").innerHTML='<div class="msg msg-ok">✅ لا امتحانات متبقية.</div>';card.classList.remove("hidden");}else card.classList.add("hidden");return;}
+  const sn=[...new Set(list.map(x=>x.sn).filter(Boolean))].join("، ");
+  $("hExamTitle").innerHTML=(isToday?"📝 امتحانات اليوم":"📝 أقرب يوم امتحان — "+esc(list[0].day||"")+' <span dir="ltr">'+esc(list[0].date)+'</span>')+(sn?' <span class="muted" style="font-size:14px;">('+esc(sn)+')</span>':"");
+  const now=jordanNow(),nm=now.getHours()*60+now.getMinutes();
+  const du=(r.duties||[]).filter(x=>x.date===list[0].date);
+  let h=du.length?'<div class="msg msg-warn">👮 '+(isToday?"مراقبتك اليوم":"مراقبتك في ذلك اليوم")+': '+du.map(x=>"الجلسة "+(String(x.slot)==="2"?"الثانية":"الأولى")+" — "+esc(x.role)+" في <b>"+esc(x.hall)+'</b> (<span dir="ltr">'+esc(x.start)+"</span>)").join("<br>")+'</div>':"";
+  if(finalMode&&PHASE)h='<div class="msg msg-info">⏸️ '+esc(PHASE.title||"")+' — جدول الحصص متوقف.</div>'+h;
+  h+='<div class="tbl-wrap"><table><thead><tr><th>الجلسة</th><th>الصف / الشعب</th><th>المادة</th><th>البداية</th><th>المدة</th><th>الحالة الآن</th></tr></thead><tbody>'
+    +list.map(x=>{const st=isToday?exStatus(x,nm):"—";return '<tr'+(st.indexOf("🟢")===0?' class="row-hi"':"")+'><td>'+(String(x.slot)==="2"?"الثانية":"الأولى")+'</td><td>'+esc(x.label)+'</td><td><b>'+esc(x.subject)+'</b></td><td dir="ltr">'+esc(x.start)+'</td><td>'+(x.minutes?esc(x.minutes)+" د":"-")+'</td><td>'+st+'</td></tr>';}).join("")+'</tbody></table></div>';
+  $("hExamBody").innerHTML=h;card.classList.remove("hidden");
 }
 setInterval(()=>{if(SESS.data&&SESS.tab==="home")renderHome();else if(SESS.data)$("tClock").textContent=min2hm(jordanNow().getHours()*60+jordanNow().getMinutes());},30000);
 
@@ -738,6 +821,7 @@ function renderDuty(){
   $("dutyBody").innerHTML=rows.length?rows.map(r=>`<tr${normDay(r.day)===today?' class="row-hi"':""}><td><b>${esc(normDay(r.day))}</b></td><td>${esc(r.location||"—")}</td><td>${esc(r.scope||"—")}</td><td>${esc(r.notes||"")}</td></tr>`).join(""):`<tr><td colspan="4">لا مناوبات مسندة لك.</td></tr>`;
   const ex=d.duty_today_changes||[];
   $("dutyToday").innerHTML=ex.length?`<div class="msg msg-warn">${ex.map(x=>x.role==="cover"?`🔄 اليوم: مناوبة إضافية في ${esc(x.location)} بدل أ. ${esc(x.other_name)}`:`🟢 اليوم: يغطي مناوبتك أ. ${esc(x.other_name)}`).join("<br>")}</div>`:"";
+  if(PHASE&&PHASE.suspend){$("dutyToday").innerHTML=`<div class="msg msg-info">${esc(PHASE.title||"")} — المناوبة متوقفة في هذه المرحلة.</div>`;}
 }
 
 /* ---------------- رصد العلامات ---------------- */
