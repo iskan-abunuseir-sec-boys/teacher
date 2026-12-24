@@ -121,6 +121,14 @@ td.cell-today{background:var(--soft) !important;}
 .btn:hover,.tab-btn:hover{background:#eff6ff !important;filter:none;}
 .btn-ok{color:#15803d !important;}.btn-danger{color:#b91c1c !important;}.btn-aj{color:#047857 !important;}.btn-ai{color:#6d28d9 !important;}.btn-voice{color:#0f766e !important;}
 .tab-btn.active{background:#dbeafe !important;color:#1e3a8a !important;border-color:#000000 !important;box-shadow:inset 0 -5px 0 #1e3a8a;}
+.kt td{font-size:16.5px;font-weight:800;padding:11px 8px;border-bottom:2px solid var(--card);} .kt th{font-size:16px;padding:11px 6px;} .kt td{padding:10px 6px;} .kt td .nw{white-space:nowrap;font-size:15px;}
+.kt tbody tr.k-eid td{background:rgba(245,158,11,.34) !important;} .kt tbody tr.k-hol td{background:rgba(34,197,94,.24) !important;} .kt tbody tr.k-long td{background:rgba(59,130,246,.26) !important;} .kt tbody tr.k-chr td{background:rgba(168,85,247,.22) !important;}
+.kt tbody tr.k-exam td{background:rgba(239,68,68,.22) !important;} .kt tbody tr.k-work td{background:rgba(148,163,184,.16) !important;} .kt tbody tr.k-p0 td{background:rgba(59,130,246,.20) !important;} .kt tbody tr.k-p1 td{background:rgba(59,130,246,.07) !important;}
+.kt tbody tr.k-asm td{background:rgba(34,197,94,.24) !important;} .kt tbody tr.k-rec td{background:rgba(245,158,11,.32) !important;} .kt tbody tr.k-now td{background:rgba(34,197,94,.55) !important;} .k-past{opacity:.5;}
+.k-lg{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0;} .k-lg span{padding:3px 11px;border-radius:9px;color:#fff;font-weight:800;font-size:14px;}
+@media (forced-colors:active){.kt td,.k-lg span{forced-color-adjust:none;color:#fff !important;} .k-past{opacity:.8;} .kt tbody tr.k-eid td{background:#92400e !important;} .kt tbody tr.k-rec td{background:#92400e !important;} .kt tbody tr.k-hol td{background:#166534 !important;} .kt tbody tr.k-asm td{background:#166534 !important;} .kt tbody tr.k-long td{background:#1e3a8a !important;} .kt tbody tr.k-p0 td{background:#1e3a8a !important;} .kt tbody tr.k-p1 td{background:#1d4ed8 !important;} .kt tbody tr.k-chr td{background:#6b21a8 !important;} .kt tbody tr.k-exam td{background:#991b1b !important;} .kt tbody tr.k-work td{background:#334155 !important;} .kt tbody tr.k-now td{background:#15803d !important;}}
+@media print{.kt td,.kt th,.k-lg span{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
+@media(max-width:760px){.fdw{flex-wrap:wrap;border:1px solid var(--bdr);border-radius:10px;padding:6px;}.fdw input{flex:1 1 44%!important;}}
 </style>
 </head>
 <body>
@@ -135,6 +143,8 @@ td.cell-today{background:var(--soft) !important;}
     </div>
     <div class="top-actions no-print">
       <button type="button" class="btn btn-sec btn-sm" id="btnTheme" onclick="toggleTheme()">🌙 الوضع الداكن</button>
+      <button type="button" class="btn btn-sec btn-sm hidden" id="btnBell" onclick="openBell()">🔔 <span id="bellN"></span></button>
+      <button type="button" class="btn btn-sec btn-sm hidden" id="btnPhone" onclick="openPhone()">📱 هاتفي</button>
       <button type="button" class="btn btn-sec btn-sm hidden" id="btnChangePin" onclick="openPinModal()">🔐 تغيير الرمز</button>
       <button type="button" class="btn btn-danger btn-sm hidden" id="btnLogout" onclick="logout()">🚪 خروج</button>
     </div>
@@ -276,22 +286,28 @@ td.cell-today{background:var(--soft) !important;}
     <div id="panelTt" class="card hidden">
       <h3>📅 جدول حصصي الأسبوعي</h3>
       <div class="tbl-wrap"><table><thead id="ttHead"></thead><tbody id="ttBody"></tbody></table></div>
-      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="window.print()">🖨️ طباعة الجدول</button></div>
+      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="pagePrint()">🖨️ طباعة الجدول</button></div>
     </div>
 
     <!-- v89: الامتحانات -->
     <div id="panelExams" class="card hidden">
       <h3>📝 امتحاناتي ومراقباتي</h3>
       <div id="exBody"><div class="muted">...</div></div>
-      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" onclick="loadExams(true)">🔄 تحديث</button><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="window.print()">🖨️ طباعة</button></div>
+      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" onclick="loadExams(true)">🔄 تحديث</button><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="pagePrint()">🖨️ طباعة</button></div>
     </div>
 
     <!-- المناوبة -->
     <!-- v98: مواقيت الحصص -->
+    <div id="panelCal" class="card hidden">
+      <h3>📅 التقويم المدرسي والعطل</h3>
+      <div id="calBody"></div>
+      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="pagePrint()">🖨️ طباعة</button></div>
+    </div>
+
     <div id="panelBells" class="card hidden">
       <h3>⏰ مواقيت الحصص والاستراحات</h3>
       <div id="bellsBody"><div class="muted">...</div></div>
-      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="window.print()">🖨️ طباعة</button></div>
+      <div class="toolbar no-print"><button type="button" class="btn btn-sec btn-sm" data-ui="print" onclick="pagePrint()">🖨️ طباعة</button></div>
     </div>
 
     <div id="panelDuty" class="card hidden">
@@ -332,9 +348,40 @@ td.cell-today{background:var(--soft) !important;}
       </div>
       <div class="toolbar no-print">
         <button type="button" class="btn btn-ok" id="btnSaveGrades" onclick="saveGrades()">💾 حفظ العلامات (<span id="gDirtyCnt">0</span>)</button>
-        <button type="button" class="btn btn-sec hidden" id="btnPrintGrades" data-ui="print" onclick="window.print()">🖨️ طباعة</button>
+        <button type="button" class="btn btn-sec hidden" id="btnPrintGrades" data-ui="print" onclick="pagePrint()">🖨️ طباعة</button>
         <button type="button" class="btn btn-sec hidden" id="btnExportCsv" onclick="exportGradesCsv()">📊 تصدير Excel (CSV)</button>
       </div>
+    </div>
+
+    <!-- v102: تحليل النتائج -->
+    <div id="panelAnal" class="card hidden">
+      <h3>📈 تحليل النتائج</h3>
+      <div class="grid-2 no-print">
+        <div><label for="anSel">الشعبة والمبحث:</label><select id="anSel" onchange="renderAnal()"></select></div>
+        <div><label for="anSem">الفصل الدراسي:</label><select id="anSem" onchange="renderAnal()"><option value="">الكل</option><option value="الفصل الأول">الفصل الأول</option><option value="الفصل الثاني">الفصل الثاني</option></select></div>
+      </div>
+      <div id="anOut"></div>
+      <div class="toolbar no-print"><button type="button" class="btn btn-sec" data-ui="print" onclick="pagePrint()">🖨️ طباعة التقرير</button></div>
+    </div>
+
+    <!-- v105: نماذجي -->
+    <!-- v107: سجل الطباعة والحركات -->
+    <div id="panelLog" class="card hidden">
+      <h3>📜 سجل الطباعة والحركات</h3>
+      <div class="grid-3 no-print">
+        <div><label for="lgFrom">من:</label><input type="date" id="lgFrom" onchange="loadLog()"></div>
+        <div><label for="lgTo">إلى:</label><input type="date" id="lgTo" onchange="loadLog()"></div>
+        <div><label for="lgKind">النوع:</label><select id="lgKind" onchange="loadLog()"><option value="">الكل</option><option value="print">الطباعة والتنزيل</option><option value="save">حفظ</option><option value="edit">تعديل</option><option value="approve">قرار</option><option value="delete">حذف</option><option value="ai">ذكاء اصطناعي</option></select></div>
+        <div><label for="lgQ">🔍 بحث:</label><input type="text" id="lgQ" placeholder="العنوان أو الشعبة" onchange="loadLog()"></div>
+        <div id="lgAllBox" class="hidden"><label for="lgAll">السجل:</label><select id="lgAll" onchange="loadLog()"><option value="">سجلي</option><option value="1">سجل الجميع</option></select></div>
+      </div>
+      <div id="lgBody"></div>
+    </div>
+    <div id="panelForms" class="card hidden">
+      <h3>🗂️ نماذجي</h3>
+      <div id="fmNav" class="toolbar no-print"></div>
+      <div id="fmBody"></div>
+      <div id="fmMsg" class="msg hidden"></div>
     </div>
 
     <!-- غياب شعبتي -->
@@ -359,7 +406,7 @@ td.cell-today{background:var(--soft) !important;}
       </div>
       <div class="toolbar no-print">
         <button type="button" class="btn btn-ok" id="btnSaveHr" onclick="saveHrAbsence()">💾 حفظ غياب الشعبة (<span id="hrCnt">0</span>)</button>
-        <button type="button" class="btn btn-sec hidden" id="btnPrintHr" data-ui="print" onclick="window.print()">🖨️ طباعة</button>
+        <button type="button" class="btn btn-sec hidden" id="btnPrintHr" data-ui="print" onclick="pagePrint()">🖨️ طباعة</button>
       </div>
     </div>
 
@@ -436,6 +483,24 @@ td.cell-today{background:var(--soft) !important;}
     </div>
   </div>
 
+  <!-- v106: هاتف المعلم -->
+  <div id="bellBg" class="modal-bg hidden">
+    <div class="modal" style="max-width:640px;">
+      <h3>🔔 الإشعارات</h3>
+      <div id="bellBody" style="max-height:60vh;overflow:auto;"></div>
+      <div class="toolbar"><button type="button" class="btn btn-sec" onclick="hideEl('bellBg')">❌ إغلاق</button></div>
+    </div>
+  </div>
+  <div id="phBg" class="modal-bg hidden">
+    <div class="modal" style="max-width:420px;">
+      <h3>📱 رقم هاتفي</h3>
+      <div id="phMsg" class="msg hidden"></div>
+      <div style="font-weight:800;margin:6px 0 10px;">الرقم المسجّل: <b id="phCur" dir="ltr"></b></div>
+      <label for="phNew">الرقم الجديد:</label><input id="phNew" type="tel" inputmode="tel" dir="ltr" maxlength="18" placeholder="0791234567" autocomplete="tel">
+      <div class="toolbar"><button type="button" class="btn btn-ok" onclick="savePhone()">💾 حفظ الرقم</button><button type="button" class="btn btn-sec" onclick="hideEl('phBg')">❌ إلغاء</button></div>
+    </div>
+  </div>
+
   <!-- نافذة تغيير الرمز -->
   <div id="pinBg" class="modal-bg hidden">
     <div class="modal" style="max-width:420px;">
@@ -474,6 +539,332 @@ function efShowPrivacy(){try{var h=document.getElementById("hdrSchool");var s=do
   </div>
 </div>
 
+<script>/* EduFlow v107 — محرك طباعة السجلات والنماذج المدرسية: نسخة واحدة يستعملها البرنامج وبوابة المعلم معاً.
+   EFForms.build(form, data, opts) يعيد مستند HTML كاملاً جاهزاً للطباعة.
+   data = {school:{...}, sheets:[{section_name,grade,subject,teacher,homeroom,w:{m,p,f},students:[{id,name,...}],grades:{id:{"1":{m,p,f},"2":{...}}},abs:{id:[{d,e}]}}], hol:[{s,e,t}]} */
+(function(g){
+"use strict";
+var MN=["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
+var WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var TITLES={marks_official:"دفتر العلامات المدرسي",marks_side:"سجل العلامات الجانبي",eval_science:"سجل تقويم أداء الطالب لمباحث العلوم",attendance:"دفتر الحضور والغياب"};
+function E(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function N(v){if(v===null||v===undefined||v==="")return null;var n=parseFloat(v);return isNaN(n)?null:n;}
+function F(v){return v===null||v===undefined?"":String(Math.round(v*100)/100);}
+function sum(){var t=0,any=false;for(var i=0;i<arguments.length;i++){if(arguments[i]!==null&&arguments[i]!==undefined){t+=arguments[i];any=true;}}return any?t:null;}
+function pad(n){return (n<10?"0":"")+n;}
+function years(sc){var m=String(sc.academic_year||"").match(/(\d{4})\D+(\d{4})/);if(m)return[Math.min(+m[1],+m[2]),Math.max(+m[1],+m[2])];var d=new Date(),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;return[y,y+1];}
+function chunk(a,n){var o=[];for(var i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]];}
+function V(t){return '<span class="v">'+t+'</span>';}
+/* صفوف الطلبة مع أسطر فارغة حتى تكتمل الصفحة */
+function rows(st,from,size,cells){var h="";for(var i=0;i<size;i++){var s=st[i];h+="<tr>"+cells(s||null,from+i+1)+"</tr>";}return h;}
+function nm(s,i){return '<td class="n">'+i+'</td><td class="nm '+(s&&String(s.name).length>27?"ln":"")+'">'+(s?E(s.name):"")+"</td>";}
+function sg(s,sh,sem,o){if(!s||o.blank)return{m:null,p:null,f:null};var x=((sh.grades||{})[s.id]||{})[sem]||{};return{m:N(x.m),p:N(x.t3)!==null?sum(N(x.p),N(x.t3)):N(x.p),f:N(x.f)};}
+function td(v,c){return '<td class="c '+(c||"")+'">'+F(v)+"</td>";}
+function blanks(n,c){var h="";for(var i=0;i<n;i++)h+='<td class="'+(c||"")+'"></td>';return h;}
+function head(sc,l){return '<div class="hd">'+l.map(function(x){return "<span><b>"+x[0]+":</b> "+(x[1]?E(x[1]):"................")+"</span>";}).join("")+"</div>";}
+function sign(sc,l){return '<div class="sg">'+l.map(function(x){return "<span>"+x[0]+": "+(x[1]?E(x[1]):"")+" <i>........................</i></span>";}).join("")+"</div>";}
+function cover(sc,t,l){return '<section class="pg cov"><div class="cvb"><div class="cv1">المملكة الأردنية الهاشمية</div><div class="cv1">'+E(sc.ministry_name||"وزارة التربية والتعليم وتنمية الموارد البشرية")+'</div><div class="cv2">'+E(sc.directorate||"")+'</div><div class="cv3">'+E(sc.school_name||"")+'</div><div class="cvt">'+t+'</div><table class="cvx">'+l.map(function(x){return "<tr><th>"+x[0]+"</th><td>"+(x[1]?E(x[1]):"")+"</td></tr>";}).join("")+"</table></div></section>";}
+function notes(t,l){return '<section class="pg cov"><div class="cvb nt"><h2>'+t+"</h2><ol>"+l.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ol></div></section>";}
+
+var NT_MARKS=["سجل العلامات المدرسية وثيقة رسمية يجب المحافظة عليها نظيفة ومرتبة وخالية من الكشط.","لا يجوز استعمال حبر الطمس الأبيض لتصحيح العلامات في هذا السجل.","تُسجَّل أسماء الطلبة في هذا السجل مرتبة حسب التسلسل الهجائي لأسمائهم كما وردت في شهادات ولاداتهم، ودون أي اختصار.","تُكتب العلامات والبيانات الأخرى في هذا السجل بالحبر السائل أو الجاف، ولا يجوز الكتابة بقلم الرصاص.","تُسجَّل أسماء الطلبة والعلامات المستحقة لكل شعبة بين السطور.","تُسجَّل علامات الطلبة عن تحصيلهم من خلال التقويم المستمر باستعمال استراتيجيات التقويم المتنوعة على دفتر جانبي، وينقل معدلها على هذا السجل.","في حالة المادة الدراسية التي تتكون من عدة فروع، تُسجَّل علامات الطالب في فروع المادة على الدفتر الجانبي، وينقل معدل علامات تلك الفروع كعلامة على هذا السجل.","يبقى سجل العلامات المدرسية في عهدة المعلم لحين إقرار النتائج المدرسية في نهاية العام الدراسي، وبعدها يُسلَّم لمدير المدرسة مع الدفتر الجانبي ليحتفظ بهما في إدارة المدرسة لمدة ثلاث سنوات على الأقل."];
+var NT_ATT=["يُعدّ هذا السجل وثيقة رسمية هامة، ويكون في عهدة مربي الصف وهو المسؤول عن تعبئته حتى نهاية العام الدراسي، حيث يُسلَّم إلى إدارة المدرسة لتحتفظ به لمدة ثلاث سنوات على الأقل.","يحتوي هذا السجل على أربعة جداول: أحوال الطلبة وتُعبّأ في بداية العام الدراسي، ودوام الطلبة ويُعبّأ يومياً، والخلاصة الشهرية وتُعبّأ في نهاية كل شهر، والخلاصة الفصلية والسنوية وتُعبّأ في نهاية كل فصل دراسي.","تُكتب جميع المعلومات في هذا السجل بالحبر الجاف أو السائل، ولا يجوز الكتابة بقلم الرصاص.","تُميَّز أيام العطل الرسمية وأيام غياب الطالب باللون الأحمر.","يُرمز لغياب الطالب بعذر مقبول بالرمز (م)، ولغيابه بعذر غير مقبول بالرمز (غ).","النسبة المئوية للغياب = (عدد الطلاب الغائبين في الصف/الشعبة ÷ مجموع الطلاب في الصف/الشعبة) × 100."];
+
+/* 1) دفتر العلامات الرسمي — A3 أفقي: الفصل الأول يميناً والفصل الثاني والنتيجة السنوية يساراً */
+function marksOfficial(d,o){
+  var sc=d.school,R=o.rows||35,h="";
+  d.sheets.forEach(function(sh,k){
+    var w=sh.w;
+    if(o.cover&&k===0){h+=cover(sc,TITLES.marks_official,[["المعلم",d.sheets.every(function(x){return x.teacher===sh.teacher;})?sh.teacher:""],["العام الدراسي",sc.academic_year]]);h+=notes("ملحوظات مهمة",NT_MARKS);}
+    chunk(sh.students,R).forEach(function(st,pi){
+      var fr=pi*R,H1='<tr><th class="n" rowspan="2">'+V("الرقم المتسلسل")+'</th><th rowspan="2" class="nmh">الاسم</th><th>أ</th><th>ب</th><th>جـ</th><th>د</th><th rowspan="2" class="nth">ملحوظات</th></tr>'+
+        "<tr>"+["التقويم الأول","التقويم الثاني","الاختبار النهائي","المجموع"].map(function(x){return '<th class="vh">'+V(x)+"</th>";}).join("")+'</tr><tr class="pc"><td></td><td></td><td>'+w.m+"%</td><td>"+w.p+"%</td><td>"+w.f+"%</td><td>100%</td><td></td></tr>";
+      var H2='<tr><th class="n" rowspan="2">'+V("الرقم المتسلسل")+"</th><th>هـ</th><th>و</th><th>ز</th><th>ح</th><th class=\"sm\">النتيجة السنوية</th><th rowspan=\"2\" class=\"vh\">"+V("علامة اختبار الإكمال")+'</th><th rowspan="2" class="nth2">ملحوظات</th></tr>'+
+        "<tr>"+["التقويم الأول","التقويم الثاني","الاختبار النهائي","المجموع","(د + ح) ÷ 2"].map(function(x){return '<th class="vh">'+V(x)+"</th>";}).join("")+'</tr><tr class="pc"><td></td><td>'+w.m+"%</td><td>"+w.p+"%</td><td>"+w.f+"%</td><td>100%</td><td>100%</td><td></td><td></td></tr>";
+      var A=rows(st,fr,R,function(s,i){var x=sg(s,sh,"1",o);return nm(s,i)+td(x.m)+td(x.p)+td(x.f)+td(sum(x.m,x.p,x.f),"t")+"<td></td>";});
+      var B=rows(st,fr,R,function(s,i){var a=sg(s,sh,"1",o),x=sg(s,sh,"2",o),t1=sum(a.m,a.p,a.f),t2=sum(x.m,x.p,x.f);
+        var y=(t1!==null&&t2!==null&&a.f!==null&&x.f!==null)?(t1+t2)/2:null;return '<td class="n">'+i+"</td>"+td(x.m)+td(x.p)+td(x.f)+td(t2,"t")+td(y,"t")+"<td></td><td></td>";});
+      h+='<section class="pg two" style="--r:'+R+'"><div class="hf">'+head(sc,[["الصف والشعبة",sh.section_name],["الفصل","الأول"],["السنة الدراسية",sc.academic_year]])+"<table>"+H1+A+"</table>"+sign(sc,[["معلم المادة",sh.teacher]])+'</div><div class="hf">'+
+        head(sc,[["المادة الدراسية",sh.subject],["الفصل","الثاني"],["المدرسة",sc.school_name]])+"<table>"+H2+B+"</table>"+sign(sc,[["مدير المدرسة",sc.principal]])+"</div></section>";
+    });
+  });
+  return{css:"A3 landscape",html:h};
+}
+/* 2) السجل الجانبي — A4 أفقي */
+function marksSide(d,o){
+  var sc=d.school,R=o.rows||25,h="",sem=o.sem==="2"?"2":"1";
+  d.sheets.forEach(function(sh){var w=sh.w;
+    chunk(sh.students,R).forEach(function(st,pi){
+      var H='<tr><th rowspan="2" class="n">م</th><th rowspan="2" class="nmh">اسم الطالب</th><th rowspan="2" class="vh">'+V("ملاحظات")+'</th><th rowspan="2" class="vh">'+V("التشخيصي")+'</th><th colspan="4">التقويم الأول ('+w.m+'%)</th><th colspan="6">التقويم الثاني ('+w.p+'%)</th><th rowspan="2" class="vh">'+V("الاختبار النهائي "+w.f+"%")+'</th><th rowspan="2" class="vh">'+V("المجموع 100%")+'</th><th colspan="8">المتابعة اليومية</th></tr><tr class="sb">'+blanks(3)+'<th class="gy">مج</th>'+blanks(5)+'<th class="gy">مج</th>'+blanks(8)+"</tr>";
+      h+='<section class="pg" style="--r:'+R+'"><h1>'+TITLES.marks_side+"</h1>"+head(sc,[["المبحث",sh.subject],["الصف والشعبة",sh.section_name],["الفصل الدراسي",sem==="2"?"الثاني":"الأول"],["العام الدراسي",sc.academic_year],["المعلم",sh.teacher]])+"<table>"+H+
+        rows(st,pi*R,R,function(s,i){var x=sg(s,sh,sem,o);return nm(s,i)+blanks(5)+td(x.m,"gy")+blanks(5)+td(x.p,"gy")+td(x.f)+td(sum(x.m,x.p,x.f),"gy")+blanks(8);})+"</table>"+sign(sc,[["توقيع المعلم",""],["متابعة مدير المدرسة",""],["المشرف التربوي",""]])+"</section>";
+    });});
+  return{css:"A4 landscape",html:h};
+}
+/* 3) سجل تقويم الأداء لمباحث العلوم — A4 أفقي */
+function evalScience(d,o){
+  var sc=d.school,R=o.rows||20,h="",sem=o.sem==="2"?"2":"1";
+  var BH=["الالتزام بالتعليمات الصفية والمخبرية وقواعد السلامة","احترام الزملاء وتقبل الرأي الآخر","الالتزام بآداب الحوار والتحدث بأدب واتزان","الاستعداد للتعلم وإحضار الكتاب والأدوات المطلوبة","المشاركة الفاعلة والإيجابية والتعاون في الأنشطة الصفية والجماعية"],SK=["التصنيف","القياس وتحليل البيانات","الاستنتاج","التواصل","الملاحظة"];
+  var top='<table class="tp"><colgroup><col style="width:22px"><col><col style="width:22px"><col style="width:36%"><col style="width:22px"><col style="width:17%"></colgroup><tr><th colspan="2">النتاجات</th><th colspan="2">السلوكيات</th><th colspan="2">المهارات / التجارب</th></tr>'+BH.map(function(b,i){return '<tr><td class="n">'+(i+1)+"</td><td></td><td class=\"n\">"+(i+1)+'</td><td class="r">'+b+'</td><td class="n">'+(i+1)+'</td><td class="r">'+SK[i]+"</td></tr>";}).join("")+"</table>";
+  var fv=[1,2,3,4,5].map(function(i){return "<th>"+i+"</th>";}).join("");
+  d.sheets.forEach(function(sh){
+    chunk(sh.students,R).forEach(function(st,pi){
+      var H='<tr><th rowspan="3" class="n">م</th><th rowspan="3" class="nmh">اسم الطالب</th><th colspan="2">التقويم الأول 30%</th><th colspan="17">التقويم الثاني: أداة التقويم الواقعي المستمر 30%</th><th rowspan="3" class="vh">'+V("مجموع التقويم الثاني 30")+'</th><th colspan="2">التقويم النهائي 40%</th><th rowspan="3" class="vh">'+V("المجموع النهائي 100%")+"</th></tr>"+
+        '<tr><th rowspan="2">نظري<br>/25</th><th rowspan="2">عملي<br>/5</th><th rowspan="2" class="sm">اختبارات قصيرة<br>/5</th><th rowspan="2" class="sm">الواجبات<br>/5</th><th colspan="5">النتاجات /10</th><th colspan="5">المهارات /5</th><th colspan="5">السلوكيات /5</th><th rowspan="2">نظري<br>/35</th><th rowspan="2">عملي<br>/5</th></tr><tr class="sb">'+fv+fv+fv+"</tr>";
+      h+='<section class="pg" style="--r:'+R+'"><h1>'+TITLES.eval_science+"</h1>"+head(sc,[["المبحث",sh.subject],["الصف والشعبة",sh.section_name],["الفصل الدراسي",sem==="2"?"الثاني":"الأول"],["العام الدراسي",sc.academic_year],["المعلم",sh.teacher]])+(pi===0?top:"")+'<table class="ev'+(pi===0?" ft":"")+'">'+H+
+        rows(st,pi*R,R,function(s,i){var x=sg(s,sh,sem,o);return nm(s,i)+blanks(19)+td(x.p,"gy")+blanks(2)+td(sum(x.m,x.p,x.f),"gy");})+'</table><div class="ft2">توزيع التقويم الثاني: اختبارات قصيرة (5) + واجبات (5) + نتاجات (10: علامتان لكل نتاج) + مهارات (5) + سلوكيات (5) = 30 علامة.</div>'+sign(sc,[["توقيع المعلم",""],["متابعة مدير المدرسة",""],["المشرف التربوي",""]])+"</section>";
+    });});
+  return{css:"A4 landscape",html:h};
+}
+/* 4) دفتر الحضور والغياب — A3 أفقي (رسمي) أو A4 أفقي (نسخة جانبية): أحوال الطلبة، ثم صفحة لكل شهر، ثم الخلاصة.
+   ورق رسمي: لا يُضاف إليه مفتاح رموز ولا مصدر الغياب ولا أي عمود؛ تُعرض هذه في شاشة النظام فقط.
+   d.hol: كل فترات عدم الدوام من التقويم المدرسي (العطل، وما قبل بدء الفصل، وبين الفصلين). d.months: [[سنة، شهر، فصل]] حسب التقويم. o.src: ajyal | school | all */
+var SRC={ajyal:"غياب أجيال",school:"الغياب المدرسي",all:"كل الغياب (أجيال والمدرسي)"};
+function attendance(d,o){
+  var sc=d.school,R=o.rows||45,h="",Y=years(sc),hol={},mk1={},sd=o.size==="A4",src=SRC[o.src]?o.src:"all",PC='<section class="pg a3'+(sd?" a4s":"")+'" style="--r:'+R+'">';
+  (d.hol||[]).forEach(function(x){var a=new Date(x.s+"T12:00:00"),b=new Date((x.e||x.s)+"T12:00:00");for(var k=0;a<=b&&k<400;k++){(x.mk?mk1:hol)[a.getFullYear()+"-"+pad(a.getMonth()+1)+"-"+pad(a.getDate())]=x.t||"عطلة";a.setDate(a.getDate()+1);}});
+  var CAL=(d.months&&d.months.length)?d.months:[8,9,10,11,12,1,2,3,4,5,6].map(function(m){return[m>=7?Y[0]:Y[1],m,(m>=8||m===1)?1:2];});
+  var td0=o.today||(new Date().getFullYear()+"-"+pad(new Date().getMonth()+1)+"-"+pad(new Date().getDate())),part=!!((o.months&&o.months.length)||o.sem),
+      ML=CAL.filter(function(x){return(!(o.months&&o.months.length)||o.months.indexOf(x[1])>=0)&&(!o.sem||String(x[2])===String(o.sem));}),full=!part;
+  var P=o.parts||{cover:full&&!sd,info:full&&!sd,sum:full||(!!o.sem&&!(o.months&&o.months.length))};
+  d.sheets.forEach(function(sh){
+    var ab={},CS=chunk(sh.students,R);
+    if(!o.blank)Object.keys(sh.abs||{}).forEach(function(id){var u={};sh.abs[id].forEach(function(a){if(src==="ajyal"&&!a.a||src==="school"&&a.a)return;u[a.d]=(u[a.d]||a.e)?1:0;});ab[id]=u;});
+    var cnt=function(s,x){var k=x[0]+"-"+pad(x[1])+"-",u=ab[s.id]||{},r=[0,0];Object.keys(u).forEach(function(q){if(q.indexOf(k)===0)r[u[q]?0:1]++;});return r;};
+    var cl=[["الصف والشعبة",sh.section_name],["السنة الدراسية",sc.academic_year],["مربي الصف",sh.homeroom]];
+    if(P.cover){h+=cover(sc,TITLES.attendance,cl);h+=notes("إرشادات عامة",NT_ATT);}
+    if(P.info)CS.forEach(function(st,pi){
+      h+=PC+"<h1>أحوال الطلبة</h1>"+head(sc,cl)+'<table><tr><th class="n">م</th><th class="nmh">اسم الطالب كما في وثيقة الولادة</th><th>تاريخ الولادة</th><th>مكان الولادة</th><th>الجنسية</th><th>الديانة</th><th>الصفوف التي أعادها</th><th>اسم ولي الأمر</th><th>درجة القرابة</th><th>عمله</th><th>رقم الهاتف</th><th>مكان السكن</th><th class="nth">ملاحظات</th></tr>'+
+        rows(st,pi*R,R,function(s,i){s=s||{};return nm(s.name?s:null,i)+'<td class="c lt">'+E(s.birth||"")+"</td><td></td><td class=\"c\">"+E(s.nat||"")+'</td><td></td><td></td><td></td><td></td><td></td><td class="c lt">'+E(s.phone||"")+"</td><td></td><td></td>";})+"</table></section>";});
+    ML.forEach(function(X){
+      var y=X[0],m=X[1],nd=new Date(y,m,0).getDate(),dys=[],work=0;
+      for(var i=1;i<=31;i++){if(i>nd){dys.push({x:1});continue;}var ds=y+"-"+pad(m)+"-"+pad(i),wd=new Date(y,m-1,i).getDay(),off=((wd===5||wd===6)&&!mk1[ds])||!!hol[ds];if(!off)work++;dys.push({d:i,s:ds,w:WD[wd],off:off,h:hol[ds]});}
+      CS.forEach(function(st,pi){
+        var H='<tr><th rowspan="2" class="n">م</th><th rowspan="2" class="nmh">اسم الطالب</th>'+dys.map(function(x){return '<th class="'+(x.x?"xx":x.off?"of":"")+'"'+(x.h?' title="'+E(x.h)+'"':"")+">"+(x.x?"":x.d)+"</th>";}).join("")+'<th rowspan="2" class="vh">'+V("مجموع الحضور من ("+work+")")+'</th><th rowspan="2" class="vh">'+V("أيام غياب الطالب في الشهر")+'</th><th rowspan="2" class="nth2">ملاحظات</th></tr><tr>'+dys.map(function(x){return '<th class="vh2 '+(x.x?"xx":x.off?"of":"")+'">'+(x.x?"":V(x.w))+"</th>";}).join("")+"</tr>";
+        h+=PC+"<h1>جدول دوام الطلبة — "+MN[m-1]+" "+y+"</h1>"+head(sc,cl.concat([["الفصل",X[2]===1?"الأول":"الثاني"]]))+'<table class="mo">'+H+
+          rows(st,pi*R,R,function(s,i){var u=s?(ab[s.id]||{}):{},nw=0;
+            var c=dys.map(function(x){if(x.x)return '<td class="xx"></td>';var v=x.s in u?(u[x.s]?"م":"غ"):"";if(v&&!x.off)nw++;return '<td class="c '+(x.off?"of":"")+(v?" ab":"")+'">'+v+"</td>";}).join("");
+            var show=s&&!o.blank,q=show?cnt(s,X):[0,0];return nm(s,i)+c+'<td class="c">'+(show&&y+"-"+pad(m)+"-"+pad(nd)<=td0?Math.max(0,work-nw):"")+'</td><td class="c t">'+((q[0]+q[1])||"")+"</td><td></td>";})+"</table></section>";});
+    });
+    if(P.sum)CS.forEach(function(st,pi){
+      var S=[1,2].map(function(k){return o.sem&&String(o.sem)!==String(k)?[]:CAL.filter(function(x){return x[2]===k;});}),nt=["الأول","الثاني"],past=function(L){return L.length&&L[0][0]+"-"+pad(L[0][1])+"-01"<=td0;};
+      h+=PC+"<h1>الخلاصة</h1>"+head(sc,cl)+'<table><tr><th rowspan="2" class="n">م</th><th rowspan="2" class="nmh">اسم الطالب</th>'+S.map(function(L,k){return L.length?'<th colspan="'+(L.length+1)+'">الفصل '+nt[k]+": غياب الطالب في كل شهر</th>":"";}).join("")+(o.sem?"":'<th rowspan="2">مجموع الغياب في السنة</th>')+'<th rowspan="2" class="nth">ملاحظات</th></tr><tr>'+S.map(function(L){return L.length?L.map(function(x){return "<th>"+MN[x[1]-1]+"</th>";}).join("")+'<th class="gy">المجموع</th>':"";}).join("")+"</tr>"+
+        rows(st,pi*R,R,function(s,i){var A=[0,0],r=nm(s,i);S.forEach(function(L){if(!L.length)return;var t=0;r+=L.map(function(x){if(!s||o.blank)return "<td></td>";var q=cnt(s,x),v=q[0]+q[1];t+=v;A[0]+=q[0];A[1]+=q[1];return '<td class="c">'+(v||"")+"</td>";}).join("")+td(s&&!o.blank&&past(L)?t:null,"gy");});
+          var z=s&&!o.blank;return r+(o.sem?"":td(z?A[0]+A[1]:null,"t"))+"<td></td>";})+"</table>"+sign(sc,[["مربي الصف",sh.homeroom],["مدير المدرسة",sc.principal]])+"</section>";});
+  });
+  /* أعداد للعرض في النظام فقط */
+  d.count=[0,0];d.sheets.forEach(function(sh){Object.keys(sh.abs||{}).forEach(function(id){var u={};sh.abs[id].forEach(function(a){if(src==="ajyal"&&!a.a||src==="school"&&a.a)return;u[a.d]=(u[a.d]||a.e)?1:0;});Object.keys(u).forEach(function(q){var y=+q.slice(0,4),m=+q.slice(5,7);if(ML.some(function(x){return x[0]===y&&x[1]===m;}))d.count[u[q]?0:1]++;});});});
+  return{css:sd?"A4 landscape":"A3 landscape",html:h};
+}
+var CSS="*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#000;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;-webkit-print-color-adjust:exact;print-color-adjust:exact;forced-color-adjust:none}"+
+".pg{break-after:page;page-break-after:always;overflow:hidden;height:var(--ph);display:flex;flex-direction:column}.pg:last-child{break-after:auto;page-break-after:auto}"+
+"h1{font-size:15pt;text-align:center;margin:0 0 3px;font-weight:800}.hd{display:flex;justify-content:space-between;gap:14px;font-size:11pt;font-weight:700;margin:0 0 4px}.sg{display:flex;justify-content:space-between;gap:14px;font-size:11pt;font-weight:700;margin-top:6px}.sg i{font-style:normal;font-weight:400}"+
+"table{border-collapse:collapse;width:100%;flex:1 1 auto;table-layout:fixed}th,td{border:1px solid #000;font-size:10pt;padding:0 2px;line-height:1.15;overflow:hidden}th{font-weight:800;text-align:center;background:#f3f4f6}td.c,td.n,.pc td{text-align:center}.n{width:30px}td.n{font-weight:700}.nm{text-align:right;font-weight:700;white-space:nowrap;font-size:10.5pt;padding:0 4px}.nm.ln{font-size:9pt;letter-spacing:-.2px}td.t{font-weight:800}.gy{background:#eceff3}"+
+".v{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;white-space:nowrap;line-height:1.1}.vh{height:112px;width:30px;vertical-align:middle}.vh2{height:52px;font-size:8.5pt}.sm{font-size:8.5pt}.lt{direction:ltr}.r{text-align:right}"+
+".two{flex-direction:row;gap:14mm}.hf{flex:1 1 0;display:flex;flex-direction:column;min-width:0}.two .vh{width:auto}.two .nmh{width:39%}.two .nth{width:15%}.two .nth2{width:30%}.two th.n{width:32px}.pc td{font-weight:800;font-size:9.5pt;height:18px}"+
+".pg:not(.two) .nmh{width:222px}.a3 .nmh{width:250px!important}.a3 .nth{width:170px}.a3 .nth2{width:130px}.a3 .vh{width:46px;height:auto}.a4s h1{font-size:12pt}.a4s .hd{font-size:9pt;gap:8px}.a4s th,.a4s td{font-size:7.2pt!important;line-height:1.02;padding:0 1px}.a4s .nmh{width:172px!important}.a4s td.nm{font-size:7.8pt!important}.a4s td.nm.ln{font-size:6.8pt!important}.a4s .n{width:20px}.a4s .vh{width:28px}.a4s .vh2{height:40px;font-size:6.6pt!important}.a4s .nth2{width:64px}.a4s .nth{width:90px}.a4s .sg{font-size:8.5pt}.sb th,.sb td{height:20px}"+
+".tp{flex:0 0 auto;margin-bottom:5px}.tp td,.tp th{font-size:8.5pt;height:14px}.tp .n{width:22px}.ev .nmh{width:200px!important}.ev th{font-size:8.5pt}.ev .vh{height:auto}.ft td{font-size:9pt}.ft2{font-size:9pt;font-weight:700;margin-top:3px}"+
+".of{background:#d9dde3!important}.xx{background:#9aa3af!important}.ab{color:#b91c1c;font-weight:900}.mo th{font-size:9pt}"+
+".cov{align-items:center;justify-content:center}.cvb{border:3px double #1e3a8a;border-radius:14px;padding:34px 60px;text-align:center;min-width:60%}.cv1{font-size:17pt;font-weight:700;margin:4px}.cv2{font-size:16pt;font-weight:700}.cv3{font-size:22pt;font-weight:900;margin:10px;color:#1e3a8a}.cvt{font-size:34pt;font-weight:900;margin:34px 0}.cvx{width:70%;margin:0 auto}.cvx th,.cvx td{font-size:16pt;padding:9px 12px}.cvx th{width:36%}.nt{text-align:right;max-width:78%}.nt h2{text-align:center;font-size:22pt;margin:0 0 14px}.nt li{font-size:15pt;line-height:1.8;margin-bottom:6px}"+
+"@media screen{body{background:#e5e7eb}.pg{background:#fff;margin:10px auto;width:var(--pw);padding:6px;box-shadow:0 1px 6px #0003}}";
+/* ==================== v106: النماذج الإدارية — تعريف واحد (forms_schema.json) يُرسم منه النموذج المطبوع ومحرر البوابة ==================== */
+function dm(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||""));return m?m[3]+"/"+m[2]+"/"+m[1]:String(v||"");}
+function dots(n){var h="";for(var i=0;i<n;i++)h+='<div class="dl"></div>';return h;}
+function num(v){var n=parseFloat(String(v==null?"":v).replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c);}));return isNaN(n)?null:n;}
+function scoreOf(e,p){
+  var t=0,any=false;
+  if(e.t==="score")(p[e.k]||[]).forEach(function(v){var n=num(v);if(n!==null){t+=n;any=true;}});
+  else (p[e.k]||[]).forEach(function(r){var n=num(r&&r.m);if(n!==null){t+=n;any=true;}});
+  return any?Math.round(t*(e.mul||1)*100)/100:null;
+}
+function defaults(def,ctx){
+  ctx=ctx||{};var p={};
+  (def.el||[]).forEach(function(e){
+    if(e.t==="info"||e.t==="kv")e.f.forEach(function(f){var v="";if(f.au==="sem")v=ctx.sem||"";else if(f.au==="today")v=ctx.today||"";else if(f.au==="day")v=ctx.day||"";else if(f.au==="principal")v=ctx.principal||"";else if(f.au==="year")v=ctx.year||"";else if(f.self&&ctx.me)v=ctx.me.name||"";else if(f.from&&ctx.me&&ctx.self)v=ctx.me[f.from]||"";if(v&&!p[f.k])p[f.k]=v;});
+    else if(e.t==="rows")p[e.k]=(e.def||[]).map(function(r){return Object.assign({},r);});
+    else if(e.t==="rate"||e.t==="score")p[e.k]=e.items.map(function(){return "";});
+  });return p;
+}
+function titleOf(def,p){var a=[];if(p.student)a.push(p.student);else if(p.staff)a.push(p.staff);if(def.g==="tch"&&p.section)a.push(p.section);var k=p[def.key]||p.topic||"";if(k&&a.indexOf(k)<0)a.push(String(k).slice(0,70));return a.join(" — ")||def.title;}
+function docHtml(def,rec,school,o){
+  o=o||{};var p=o.blank?{}:(rec.payload||{}),sc=school||{},h='<div class="fl'+(def.tight?" tg":"")+'">',sco={},decd=false;
+  if(def.layout==="exam")return examHtml(def,p,sc,o);if(def.layout==="trip")return tripHtml(def,p,sc,o,rec.students||[]);
+  if(def.secret)h+='<div class="dr">سري — للمرشد التربوي ومدير المدرسة</div>';
+  h+='<div class="gh"><div>المملكة الأردنية الهاشمية<br>'+E(sc.ministry_name||"وزارة التربية والتعليم وتنمية الموارد البشرية")+(def.sup?'<br><small>'+E(def.sup)+"</small>":"")+"</div>"+(sc.logo?'<img src="'+sc.logo+'" alt="">':"")+"<div>"+E(sc.directorate||"")+"<br>"+E(sc.school_name||"")+"<br>العام الدراسي: "+E(sc.academic_year||"")+'</div></div><h1 class="gt">'+E(def.title)+"</h1>";
+  if(rec.status==="draft"&&!o.blank)h+='<div class="dr">مسودة</div>';
+  (def.el||[]).forEach(function(e){if(e.t==="score"||(e.t==="rows"&&e.out))sco[e.k]=scoreOf(e,p);});
+  (def.el||[]).forEach(function(e){
+    if(e.t==="info"){h+='<div class="gi">'+e.f.map(function(f){var v=p[f.k];return "<div><b>"+E(f.l)+":</b> "+(v?"<span"+(f.t==="date"||f.t==="time"?' dir="ltr"':"")+">"+E(f.t==="date"?dm(v):v)+"</span>":'<i class="dt"></i>')+"</div>";}).join("")+"</div>";}
+    else if(e.t==="kv"){h+='<table class="gb kv"><tbody>'+e.f.map(function(f){var v=p[f.k];return '<tr><td class="b" style="width:34%">'+E(f.l)+"</td><td>"+E(f.t==="date"?dm(v):v||"")+"</td></tr>";}).join("")+"</tbody></table>";}
+    else if(e.t==="p")h+='<p class="gp">'+E(e.x)+"</p>";
+    else if(e.t==="area"){var v=String(p[e.k]||"").trim();h+='<div class="ga"><b>'+E(e.l)+":</b>"+(v?'<div class="gx">'+E(v).replace(/\n/g,"<br>")+"</div>":dots(e.h||3))+"</div>";}
+    else if(e.t==="rows"){
+      var L=(p[e.k]||[]).filter(function(r){return r&&e.c.some(function(c){return String(r[c.k]||"").trim();});}),n=o.blank||!L.length?e.n:(e.fill||L.length>=e.n?L.length:Math.min(e.n,L.length+1)),tw=e.c.reduce(function(a,c){return a+c.w;},0);
+      var one=function(a,b){var t='<table class="gb"><thead><tr><th style="width:30px">م</th>'+e.c.map(function(c){return '<th style="width:'+Math.round(c.w/tw*100)+'%">'+E(c.l)+"</th>";}).join("")+"</tr></thead><tbody>";
+        for(var i=a;i<b;i++){var r=L[i]||{};t+='<tr><td class="c">'+(i+1)+"</td>"+e.c.map(function(c){var x=r[c.k];return "<td"+(c.t==="mark"||/^\d/.test(String(x||""))?' class="c"':"")+">"+E(/^\d{4}-\d{2}-\d{2}$/.test(String(x||""))?dm(x):(x==null?"":x))+"</td>";}).join("")+"</tr>";}
+        if(e.out)t+='<tr class="sm2"><td colspan="'+e.c.length+'">العلامة من '+e.out+"</td><td class=\"c\">"+(sco[e.k]===null?"":F(sco[e.k]))+"</td></tr>";
+        return t+"</tbody></table>";};
+      h+='<div class="gl">'+E(e.l)+":</div>"+(e.two&&n>10?'<div class="g2">'+one(0,Math.ceil(n/2))+one(Math.ceil(n/2),n)+"</div>":one(0,n));}
+    else if(e.t==="rate"||e.t==="score"){
+      var V2=p[e.k]||[],cs=e.t==="rate"?e.opts:["العلامة (1-5)"],g="";
+      var sp={},x0;e.items.forEach(function(it,i){if(it[0]!==x0||!i){x0=it[0];sp[i]=1;for(var j=i+1;j<e.items.length&&e.items[j][0]===x0;j++)sp[i]++;}});
+      h+=(e.t==="score"?'<div class="gl">'+E(e.l)+":</div>":"")+'<table class="gb"><thead><tr><th style="width:17%">المجال</th><th style="width:30px">م</th><th>'+E(e.t==="rate"?e.l:"المؤشرات")+"</th>"+cs.map(function(c){return '<th style="width:62px">'+E(c)+"</th>";}).join("")+"</tr></thead><tbody>"+
+        e.items.map(function(it,i){return "<tr>"+(sp[i]?'<td class="c b" rowspan="'+sp[i]+'">'+E(it[0])+"</td>":"")+'<td class="c">'+(i+1)+"</td><td>"+E(it[1])+"</td>"+(e.t==="rate"?cs.map(function(c){return '<td class="c b">'+(V2[i]===c?"✓":"")+"</td>";}).join(""):'<td class="c b">'+E(V2[i]||"")+"</td>")+"</tr>";}).join("")+
+        (e.t==="score"?'<tr class="sm2"><td colspan="3">العلامة من '+e.out+'</td><td class="c">'+(sco[e.k]===null?"":F(sco[e.k]))+"</td></tr>":"")+"</tbody></table>";}
+    else if(e.t==="total"){var T=0,all=true;e.from.forEach(function(k){if(sco[k]===null||sco[k]===undefined)all=false;else T+=sco[k];});T=Math.round(T*100)/100;var w="";if(all)for(var i=0;i<e.scale.length;i++)if(T>=e.scale[i][0]){w=e.scale[i][1];break;}
+      h+='<div class="gz"><span>'+E(e.l)+": <b>"+(all&&!o.blank?F(T):"........")+"</b></span><span>التقدير العام: <b>"+(w&&!o.blank?w:"........")+"</b></span></div>";}
+    else if(e.t==="dec"){decd=true;var ok=rec.status==="approved",no=rec.status==="rejected";h+='<div class="ga"><b>'+E(e.l)+":</b>"+((ok||no)&&!o.blank?'<div class="gx"><b>'+(ok?"☑ موافق":"☑ غير موافق")+"</b>"+(rec.decision_note?" — "+E(rec.decision_note):"")+(rec.decided_at?' &nbsp; التاريخ: <span dir="ltr">'+dm(rec.decided_at)+"</span>":"")+"</div>":'<div class="gx">☐ موافق &nbsp;&nbsp;&nbsp; ☐ غير موافق</div>'+dots(1))+"</div>";}
+    else if(e.t==="sign")h+=(def.flow==="request"&&!decd&&!o.blank&&(rec.status==="approved"||rec.status==="rejected")?'<div class="ga"><b>'+E(def.dcl||"القرار")+":</b> "+(rec.status==="approved"?"☑ موافق":"☑ غير موافق")+(rec.decision_note?" — "+E(rec.decision_note):"")+(rec.decided_by||rec.decided_at?" ("+E([rec.decided_by,dm(rec.decided_at)].filter(Boolean).join("، "))+")":"")+"</div>":"")+'<div class="gs">'+e.l.map(function(x){var v=x[1]==="@principal"?sc.principal:x[1]&&!o.blank?p[x[1]]:"";return "<div><b>"+E(x[0])+"</b><br>"+(v?E(v):"&nbsp;")+"<br>........................</div>";}).join("")+"</div>";
+  });
+  return h+(def.code?'<div class="gc" dir="ltr">'+E(def.code)+"</div>":"")+"</div>";
+}
+var GCSS=".fl{font-size:11.5pt;line-height:1.5}.gh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:11pt;border-bottom:2px solid #1e3a8a;padding-bottom:5px}.gh>div{flex:1}.gh>div:last-child{text-align:left}.gh img{height:62px}.gh small{font-weight:600}.gt{color:#1e3a8a;font-size:17pt;margin:9px 0}.dr{text-align:center;font-weight:800;color:#b91c1c}"+
+".gi{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;border:1px solid #000;border-radius:6px;padding:7px 10px;margin:6px 0;break-inside:avoid}.gi>div{display:flex;gap:6px}.gi b{white-space:nowrap}.dt{flex:1;border-bottom:1px dotted #000;height:1.25em}.gp{margin:8px 0;font-weight:600}.ga{margin:8px 0;break-inside:avoid}.gx{border:1px solid #94a3b8;border-radius:6px;padding:5px 9px;margin-top:3px;white-space:normal;overflow-wrap:anywhere}.dl{border-bottom:1px dotted #000;height:25px}"+
+".gl{font-weight:800;margin:9px 0 3px;break-after:avoid}.gb{flex:none;margin:0 0 6px}.gb th,.gb td{font-size:10.5pt;padding:3px 6px;line-height:1.35;height:25px;overflow-wrap:anywhere}.gb tr{break-inside:avoid}.gb thead{display:table-header-group}.gb .b{font-weight:800}.sm2 td{font-weight:800;background:#eef2ff}.g2{display:flex;gap:10px;align-items:flex-start}.g2 table{flex:1 1 0;width:0}"+
+".gz{display:flex;justify-content:space-around;border:2px solid #1e3a8a;border-radius:8px;padding:7px;font-size:13pt;font-weight:700;margin:9px 0;break-inside:avoid}.gs{display:flex;justify-content:space-between;gap:14px;text-align:center;margin-top:16px;break-inside:avoid}.gs>div{flex:1}.gc{text-align:left;font-size:9pt;margin-top:8px}"+
+".tg{font-size:10pt;line-height:1.35}.tg .gb th,.tg .gb td{font-size:9.4pt;height:19px;padding:1px 5px;line-height:1.25}.tg .gh{font-size:9.5pt}.tg .gh img{height:50px}.tg .gt{font-size:14.5pt;margin:4px 0}.tg .gi{padding:4px 8px;gap:2px 16px;margin:3px 0}.tg .gl{margin:4px 0 2px}.tg .gs{margin-top:7px}.gb td.c:not([rowspan]){white-space:nowrap;padding:1px 2px}"+
+".kv td{height:34px}.qx{margin:10px 0;break-inside:avoid}.qh{display:flex;gap:8px}.qh>div{flex:1}.qm{font-weight:800;white-space:nowrap}.qo{display:grid;gap:4px 14px;margin:5px 26px 0}.ex .dl{height:27px}.dd{display:inline-block;border-bottom:1px dotted #000;height:1.1em}.hv{display:flex;flex-direction:column}.hq{height:calc(var(--ph) / 2 - 2mm);overflow:hidden;padding-inline:1px;padding-bottom:2mm}.hq+.hq{border-top:1.5px dashed #64748b;padding-top:4mm}.hq .gt{font-size:14.5pt;margin:4px 0}.hq .gp{margin:7px 0;line-height:1.75}.hq .gh img{height:48px}.hq .gh{font-size:9.6pt}.hq .gs{margin-top:9px}"+
+"@media screen{.fl{background:#fff;margin:10px auto;width:var(--pw);padding:6mm;box-shadow:0 1px 6px #0003}.pg .fl,.fl.in{margin:0;padding:0;width:auto;box-shadow:none}}";
+function shell(title,css,body){
+  var a3=css.indexOf("A3")===0,po=css.indexOf("portrait")>0,W=a3?404:po?194:281,H=a3?281:po?281:194;
+  return '<!DOCTYPE html><html lang="ar" dir="rtl" data-w="'+W+'" data-h="'+H+'"><head><meta charset="utf-8"><title>'+E(title)+"</title><style>:root{--ph:"+H+"mm;--pw:"+W+"mm}@page{size:"+css+";margin:8mm}"+CSS+GCSS+"</style></head><body>"+body+"</body></html>";
+}
+/* ---------------- v107: ورقة الامتحان، وموافقة الرحلة لكل طالب، والشهادة الشهرية، وملف الإنجاز ---------------- */
+var LET=["أ","ب","ج","د","هـ","و"];
+function br(s){return E(s).replace(/\n/g,"<br>");}
+function ltr(s){return /[A-Za-z]/.test(s)&&!/[\u0600-\u06ff]/.test(s);}
+function gh(sc,mid){return '<div class="gh"><div>المملكة الأردنية الهاشمية<br>'+E(sc.ministry_name||"وزارة التربية والتعليم وتنمية الموارد البشرية")+"<br>"+E(sc.directorate||"")+"</div>"+(sc.logo?'<img src="'+sc.logo+'" alt="">':"")+"<div>"+E(sc.school_name||"")+"<br>العام الدراسي: "+E(sc.academic_year||"")+(mid||"")+"</div></div>";}
+function examHtml(def,p,sc,o){
+  var Q=(p.q||[]).filter(function(q){return q&&String(q.q||"").trim();}),dt='<i class="dt"></i>',f=function(l,v){return "<div><b>"+l+":</b> "+(v?"<span>"+E(v)+"</span>":dt)+"</div>";},tot=0;
+  Q.forEach(function(q){tot+=num(q.m)||0;});
+  var hd=function(k){return gh(sc)+'<h1 class="gt">'+E(p.name||"ورقة امتحان")+(k?" — الإجابة النموذجية":"")+'</h1><div class="gi">'+(k?"":f("اسم الطالب",""))+f("الصف والشعبة",p.section)+f("المبحث",p.subject)+f("الفصل الدراسي",p.sem)+f("التاريخ",dm(p.date))+f("مدة الامتحان",p.time?p.time+" دقيقة":"")+f("العلامة","........ / "+(p.total||(tot?F(tot):"......")))+f("المعلم",p.staff)+"</div>";};
+  var h='<div class="fl ex">'+hd(false)+(p.note?'<div class="ga"><b>ملاحظات:</b> '+br(p.note)+"</div>":"");
+  if(!Q.length)for(var z=0;z<5;z++)Q.push({q:"",n:4});
+  Q.forEach(function(q,i){
+    var op=String(q.o||"").split("|").map(function(x){return x.trim();}).filter(Boolean),L=ltr(q.q),w=op.reduce(function(a,x){return Math.max(a,x.length);},0),n=num(q.n);
+    h+='<div class="qx"><div class="qh"><b>س'+(i+1)+')</b><div'+(L?' dir="ltr" style="text-align:left"':"")+">"+(q.q?br(q.q):dt)+"</div>"+(q.m?'<span class="qm">('+E(q.m)+")</span>":"")+"</div>";
+    if(op.length)h+='<div class="qo" style="grid-template-columns:repeat('+(w<16&&op.length>2?Math.min(op.length,4):w<38?2:1)+',1fr)">'+op.map(function(x,j){return "<div><b>"+(L?String.fromCharCode(97+j):LET[j]||j+1)+")</b> <span"+(ltr(x)?' dir="ltr"':"")+">"+E(x)+"</span></div>";}).join("")+"</div>";
+    if(n===null)n=op.length?0:3;for(var j=0;j<Math.min(n,25);j++)h+='<div class="dl"></div>';
+    h+="</div>";});
+  h+='<div class="gp" style="text-align:center">انتهت الأسئلة</div></div>';
+  if(o.key)h+='<div style="break-before:page"></div><div class="fl ex">'+hd(true)+'<table class="gb"><thead><tr><th style="width:34px">س</th><th>الإجابة النموذجية</th><th style="width:70px">العلامة</th></tr></thead><tbody>'+Q.map(function(q,i){return '<tr><td class="c">'+(i+1)+"</td><td"+(ltr(q.a||"")?' dir="ltr" style="text-align:left"':"")+">"+br(q.a||"")+'</td><td class="c">'+E(q.m||"")+"</td></tr>";}).join("")+'<tr class="sm2"><td></td><td>المجموع</td><td class="c">'+F(tot)+"</td></tr></tbody></table></div>";
+  return h;
+}
+function halves(L,cls){return chunk(L,2).map(function(x,i){return (i?'<div style="break-before:page"></div>':"")+'<div class="fl hv '+(cls||"")+'">'+x.map(function(y){return '<div class="hq">'+y+"</div>";}).join("")+"</div>";}).join("");}
+function tripHtml(def,p,sc,o,L){
+  var d=function(v,w){return v?"<b>"+E(v)+"</b>":'<span class="dd" style="width:'+(w||90)+'px"></span>';};if(o.blank||!L.length)L=[{name:""},{name:""}];
+  return halves(L.map(function(s){return gh(sc)+'<h1 class="gt">موافقة ولي الأمر على '+E(p.kind||"رحلة مدرسية")+'</h1><p class="gp">السيد ولي أمر الطالب: '+d(s.name,230)+" المحترم، الصف والشعبة: "+d(p.section,90)+'</p><p class="gp">تعتزم المدرسة تنظيم '+E(p.kind||"رحلة مدرسية")+" إلى "+d(p.place,170)+" يوم "+d(p.day,60)+" الموافق "+d(dm(p.date),80)+"، من الساعة "+d(p.go,50)+" إلى الساعة "+d(p.back,50)+"، بإشراف "+d(p.staff,150)+"، والكلفة "+d(p.cost,50)+" دينار.</p>"+(p.note?'<div class="gx">'+br(p.note)+"</div>":"")+
+    '<p class="gp">☐ أوافق على المشاركة &nbsp;&nbsp;&nbsp; ☐ لا أوافق</p><p class="gp">حالة صحية أو حساسية يجب مراعاتها: '+d("",300)+'</p><p class="gp">هاتف للطوارئ: '+d("",140)+(p.dl?" &nbsp; تُعاد الموافقة قبل: "+d(dm(p.dl)):"")+'</p><div class="gs"><div><b>اسم ولي الأمر وتوقيعه</b><br>........................</div><div><b>مشرف الرحلة</b><br>'+E(p.staff||"")+"<br>........................</div><div><b>مدير المدرسة</b><br>"+E(sc.principal||"")+"<br>........................</div></div>";}));
+}
+/* D={school,section,homeroom,students,g:{id:[{s,m,p,f}]},a:{id:n},w:[..]} — O.ev: 1 | 2 | 12 */
+function certMonth(D,O){
+  var sc=D.school||{},w=D.w||[30,30,40],ev=String(O.ev||"1"),S=(D.students||[]).filter(function(s){return !O.stu||String(s.id)===String(O.stu);});
+  var ti="الشهادة الشهرية - "+(D.section||"")+(O.stu&&S[0]?" - "+S[0].name:"");
+  return shell(ti,"A4 portrait",halves(S.map(function(s){
+    var R=((D.g||{})[s.id]||[]),two=ev==="12",one=function(v,m){return '<td class="c">'+(N(v)===null?"—":F(N(v)))+'</td><td class="c">'+m+"</td>";};
+    return gh(sc,"<br>"+E(O.semt||""))+'<h1 class="gt">'+E(O.title||"الشهادة الشهرية")+'</h1><div class="gi"><div><b>اسم الطالب:</b> <span>'+E(s.name)+"</span></div><div><b>الصف والشعبة:</b> <span>"+E(D.section)+'</span></div></div><table class="gb"><thead><tr><th>المبحث</th>'+(ev!=="2"?"<th>التقويم الأول</th><th>من</th>":"")+(ev!=="1"?"<th>التقويم الثاني</th><th>من</th>":"")+"<th>النسبة</th></tr></thead><tbody>"+
+      (R.length?R.map(function(r){var a=ev==="2"?null:N(r.m),b=ev==="1"?null:N(r.p),mx=(a!==null?w[0]:0)+(b!==null?w[1]:0),g=sum(a,b),pc=g===null||!mx?null:g/mx*100;return "<tr><td>"+E(r.s)+"</td>"+(ev!=="2"?one(r.m,w[0]):"")+(ev!=="1"?one(r.p,w[1]):"")+'<td class="c'+(pc!==null&&pc<50?" b":"")+'">'+(pc===null?"—":F(Math.round(pc*10)/10)+"%"+(pc<50?" *":""))+"</td></tr>";}).join(""):'<tr><td class="c" colspan="'+(two?6:4)+'">لم تُرصد علامات بعد.</td></tr>')+
+      '</tbody></table><p class="gp">أيام الغياب حتى تاريخه: <b>'+(((D.a||{})[s.id])||0)+"</b>"+(R.length?" &nbsp; (*) يحتاج إلى متابعة.":"")+'</p><div class="gs"><div><b>مربي الصف</b><br>'+E(D.homeroom||"")+"<br>........................</div><div><b>ولي الأمر</b><br>&nbsp;<br>........................</div><div><b>مدير المدرسة</b><br>"+E(sc.principal||"")+"<br>........................</div></div>";}),"tg"));
+}
+/* كشف للاطلاع من بوابة الطالب: D={school,title,name,section,info:[[l,v]],head:[..],rows:[[..]],land} */
+function sheet(D){
+  var now=new Date(),p2=function(n){return (n<10?"0":"")+n;},st=p2(now.getDate())+"/"+p2(now.getMonth()+1)+"/"+now.getFullYear()+" "+p2(now.getHours())+":"+p2(now.getMinutes()),ds='<div class="ga" style="text-align:center;font-weight:800;border:1.5px solid #b45309;border-radius:6px;padding:6px">للاطلاع، وليس وثيقة رسمية. <span dir="ltr" style="font-weight:600">'+st+"</span></div>";
+  return shell(D.title+" - "+(D.name||""),D.land?"A4 landscape":"A4 portrait",'<div class="fl">'+gh(D.school||{})+'<h1 class="gt">'+E(D.title)+"</h1>"+ds+'<div class="gi">'+[["اسم الطالب",D.name],["الصف والشعبة",D.section]].concat(D.info||[]).map(function(x){return "<div><b>"+E(x[0])+":</b> <span>"+E(x[1])+"</span></div>";}).join("")+'</div><table class="gb"><thead><tr>'+D.head.map(function(x){return "<th>"+E(x)+"</th>";}).join("")+"</tr></thead><tbody>"+
+    ((D.rows||[]).length?D.rows.map(function(r){return "<tr>"+r.map(function(v){return '<td class="c" style="white-space:normal">'+E(v==null?"":v).replace(/\n/g,"<br>")+"</td>";}).join("")+"</tr>";}).join(""):'<tr><td class="c" colspan="'+D.head.length+'">لا توجد سجلات.</td></tr>')+"</tbody></table></div>");
+}
+function achieve(D){
+  var sc=D.school||{},s=D.staff||{},R=D.recs||[],FT=((g.EF_SCHEMA||{}).forms)||D.titles||{},tn=function(k){return typeof FT[k]==="string"?FT[k]:(FT[k]||{}).title||k;},T=function(hd,L){return '<table class="gb"><thead><tr><th style="width:30px">م</th>'+hd.map(function(x){return "<th>"+x+"</th>";}).join("")+"</tr></thead><tbody>"+L.map(function(r,i){return '<tr><td class="c">'+(i+1)+"</td>"+r.map(function(v){return "<td>"+E(v==null?"":v)+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table>";};
+  var by={},h='<div class="fl">'+gh(sc)+'<h1 class="gt">ملف إنجاز المعلم</h1><div class="gi">'+[["الاسم",s.name],["الرقم الوزاري",s.min],["الوظيفة",s.job],["المؤهل",s.qual],["المبحث",s.subj],["العام الدراسي",sc.academic_year]].map(function(x){return "<div><b>"+x[0]+":</b> <span>"+E(x[1]||"")+"</span></div>";}).join("")+"</div>";
+  R.forEach(function(r){(by[r.f]=by[r.f]||[]).push(r);});
+  var L=D.load||[];if(L.length){var m={};L.forEach(function(x){(m[x.s]=m[x.s]||[]).push(x.c);});h+='<div class="gl">المباحث والشعب</div>'+T(["المبحث","الشعب"],Object.keys(m).map(function(k){return[k,m[k].join("، ")];}));}
+  h+='<div class="gl">ملخص الإنجاز</div>'+(Object.keys(by).length?T(["النموذج","العدد","آخر تاريخ"],Object.keys(by).map(function(k){return[tn(k),by[k].length,dm(by[k][0].d)];})):'<p class="gp">لا توجد نماذج محفوظة بعد.</p>');
+  var pd=[],ad=[];(by.pd_log||[]).forEach(function(r){((r.p||{}).pd||[]).forEach(function(x){pd.push([x.t,x.o,dm(x.d),x.h,x.r]);});});(by.aids||[]).forEach(function(r){((r.p||{}).aid||[]).forEach(function(x){ad.push([x.t,x.l,x.c,dm(x.d)]);});});
+  if(pd.length)h+='<div class="gl">النمو المهني</div>'+T(["البرنامج","الجهة","التاريخ","الساعات","الأثر"],pd);
+  if(ad.length)h+='<div class="gl">الوسائل التعليمية</div>'+T(["الوسيلة","الدرس","الصف","التاريخ"],ad);
+  var v=(by.visit_class||[]).map(function(r){var c=(r.p||{}).crit||[],n=c.filter(function(x){return x==="مناسب";}).length;return[dm(r.d),(r.p||{}).subject,(r.p||{}).section,(r.p||{}).lesson,c.length?n+" من "+c.length:""];});if(v.length)h+='<div class="gl">الزيارات الصفية</div>'+T(["التاريخ","المبحث","الشعبة","موضوع الدرس","المؤشرات المناسبة"],v);
+  if(R.length)h+='<div class="gl">فهرس الوثائق</div>'+T(["التاريخ","النموذج","العنوان"],R.map(function(r){return[dm(r.d),tn(r.f),r.t];}));
+  return shell("ملف الإنجاز - "+(s.name||""),"A4 portrait",h+'<div class="gs"><div><b>المعلم</b><br>'+E(s.name||"")+"<br>........................</div><div><b>مدير المدرسة</b><br>"+E(sc.principal||"")+"<br>........................</div></div></div>");
+}
+/* rec واحد أو قائمة: كل سجل يبدأ بصفحة جديدة */
+function form(def,recs,school,o){
+  var L=Array.isArray(recs)?recs:[recs||{}],css=/أفقي/.test(def.paper||"")?"A4 landscape":"A4 portrait";
+  return shell(def.title+(L.length===1&&!(o&&o.blank)?" - "+titleOf(def,L[0].payload||{}):""),css,L.map(function(r,i){return (i?'<div style="break-before:page"></div>':"")+docHtml(def,r,school,o);}).join(""));
+}
+/* بطاقة التشكيلات وتوزيع الحصص — A4 أفقي */
+function dist(d){
+  var sc=d.school,H=function(t){return '<div class="gh"><div>المملكة الأردنية الهاشمية<br>'+E(sc.ministry_name)+"</div>"+(sc.logo?'<img src="'+sc.logo+'" alt="">':"")+"<div>"+E(sc.directorate)+"<br>"+E(sc.school_name)+"<br>العام الدراسي: "+E(sc.academic_year)+'</div></div><h1 class="gt">'+t+"</h1>";};
+  var T=function(hd,R){return '<table class="gb"><thead><tr>'+hd.map(function(x){return '<th style="width:'+x[1]+'">'+E(x[0])+"</th>";}).join("")+"</tr></thead><tbody>"+R.map(function(r){return "<tr"+(r.s?' class="sm2"':"")+">"+r.c.map(function(v,i){return "<td"+(hd[i][2]?"":' class="c"')+">"+E(v===null||v===undefined?"":v)+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table>";};
+  var sg='<div class="gs"><div><b>إعداد</b><br>&nbsp;<br>........................</div><div><b>مدير المدرسة</b><br>'+E(sc.principal)+"<br>........................</div></div>",h="";
+  h+='<div class="fl">'+H("بطاقة التشكيلات المدرسية")+'<div class="gl">أولاً: الصفوف والطلبة والشعب</div>'+T([["الصف","26%"],["عدد الشعب","14%"],["الشعب","34%",1],["عدد الطلبة","13%"],["معدل الشعبة","13%"]],d.grades.map(function(g){return{c:[g.n,g.s,g.l,g.t,g.s?F(Math.round(g.t/g.s*10)/10):""]};}).concat([{s:1,c:["المجموع",d.grades.reduce(function(a,g){return a+g.s;},0),"",d.grades.reduce(function(a,g){return a+g.t;},0),""]}]))+
+    '<div class="gl">ثانياً: موازنة الحصص (الحاجة حسب خطة الوزارة، والمُسند فعلاً)</div>'+T([["المبحث","34%",1],["الحصص المطلوبة","14%"],["الحصص المسندة","14%"],["الفرق","12%"],["عدد المعلمين","12%"],["الحالة","14%"]],d.subjects.map(function(x){var f=x.a-x.q;return{c:[x.n,x.q||"—",x.a,x.q?(f>0?"+"+f:f):"—",x.t,!x.q?"":f===0?"مكتمل":f<0?"نقص":"زيادة"]};}))+sg+"</div>";
+  h+='<div style="break-before:page"></div><div class="fl">'+H("توزيع الحصص على المعلمين")+T([["م","4%"],["الاسم الرباعي","19%",1],["الرقم الوزاري","9%"],["الوظيفة","9%"],["المؤهل / التخصص","14%",1],["المباحث والشعب والحصص","27%",1],["مجموع الحصص","7%"],["مربي الصف","7%"],["التوقيع","6%"]],d.staff.map(function(s,i){return{c:[i+1,s.name,s.min,s.job,s.qual,s.load,s.sum||"",s.hr,""]};}).concat([{s:1,c:["","المجموع","","","","",d.staff.reduce(function(a,s){return a+(+s.sum||0);},0),"",""]}]))+sg+"</div>";
+  return shell("التشكيلات وتوزيع الحصص","A4 landscape",h);
+}
+/* ---------------- تنزيل PDF دون أي مكتبة خارجية: تُرسم كل صفحة كما تُطبع ثم تُجمع في ملف واحد ---------------- */
+function paginate(dc){
+  var bd=dc.body,Fl=[].slice.call(dc.querySelectorAll(".fl"));if(!Fl.length)return;
+  Fl.forEach(function(f){
+    var kids=[].slice.call(f.children),pg,box;
+    var np=function(){pg=dc.createElement("section");pg.className="pg";box=dc.createElement("div");box.className=f.className+" in";box.style.cssText="height:100%;overflow:hidden";pg.appendChild(box);bd.appendChild(pg);};
+    var over=function(){return box.scrollHeight>box.clientHeight+1;};np();
+    kids.forEach(function(k){
+      box.appendChild(k);if(!over())return;
+      if(k.tagName==="TABLE"&&k.tBodies[0]&&k.tBodies[0].rows.length>1&&!k.querySelector("[rowspan]")){
+        var cur=k;
+        while(over()){var rest=cur.cloneNode(false);if(cur.tHead)rest.appendChild(cur.tHead.cloneNode(true));var tb=dc.createElement("tbody");rest.appendChild(tb);
+          while(over()&&cur.tBodies[0].rows.length)tb.insertBefore(cur.tBodies[0].rows[cur.tBodies[0].rows.length-1],tb.firstChild);
+          if(!cur.tBodies[0].rows.length){cur.remove();if(!box.children.length){box.appendChild(rest);return;}}
+          np();box.appendChild(rest);cur=rest;}
+      }else{var prev=k.previousElementSibling;k.remove();if(!box.children.length){box.appendChild(k);return;}var t=prev&&prev.className==="gl"?prev:null;np();if(t)box.appendChild(t);box.appendChild(k);}
+    });f.remove();});
+  [].slice.call(bd.children).forEach(function(x){if(!/\bpg\b/.test(x.className))x.remove();});
+}
+function pdfBytes(pages,W,H){ /* W,H بالمليمتر دون الهامش 8مم */
+  var enc=new TextEncoder(),out=[],pos=0,xr=[],k=72/25.4,add=function(b){if(typeof b==="string")b=enc.encode(b);out.push(b);pos+=b.length;},obj=function(n,s){xr[n]=pos;add(n+" 0 obj\n"+s);},n=pages.length;
+  add("%PDF-1.4\n%\u00e2\u00e3\n");obj(1,"<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");obj(2,"<< /Type /Pages /Count "+n+" /Kids ["+pages.map(function(_,i){return (3+i*3)+" 0 R";}).join(" ")+"] >>\nendobj\n");
+  pages.forEach(function(p,i){var a=3+i*3,c="q "+(W*k).toFixed(2)+" 0 0 "+(H*k).toFixed(2)+" "+(8*k).toFixed(2)+" "+(8*k).toFixed(2)+" cm /I Do Q";
+    obj(a,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+((W+16)*k).toFixed(2)+" "+((H+16)*k).toFixed(2)+"] /Resources << /XObject << /I "+(a+1)+" 0 R >> >> /Contents "+(a+2)+" 0 R >>\nendobj\n");
+    obj(a+1,"<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+p.b.length+" >>\nstream\n");add(p.b);add("\nendstream\nendobj\n");
+    obj(a+2,"<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream\nendobj\n");});
+  var x=pos,N=3+n*3;add("xref\n0 "+N+"\n0000000000 65535 f \n");for(var i=1;i<N;i++)add(("0000000000"+xr[i]).slice(-10)+" 00000 n \n");add("trailer\n<< /Size "+N+" /Root 1 0 R >>\nstartxref\n"+x+"\n%%EOF");
+  return new Blob(out,{type:"application/pdf"});
+}
+function pdf(html,cb){ /* يعيد Promise لملف PDF */
+  return new Promise(function(ok,no){
+    var fr=document.createElement("iframe");fr.style.cssText="position:fixed;left:-20000px;top:0;width:1700px;height:1200px;border:0;visibility:hidden";document.body.appendChild(fr);
+    var end=function(f,v){try{fr.remove();}catch(e){}f(v);};
+    (async function(){
+      var dc=fr.contentDocument;dc.open();dc.write(html);dc.close();await new Promise(function(r){setTimeout(r,120);});
+      if(dc.fonts&&dc.fonts.ready)try{await dc.fonts.ready;}catch(e){}
+      var W=+dc.documentElement.getAttribute("data-w"),H=+dc.documentElement.getAttribute("data-h"),css=dc.querySelector("style").textContent.split("@media screen")[0]+GCSS.split("@media screen")[0]+".pg{width:"+W+"mm;margin:0;padding:0;box-shadow:none}";
+      dc.querySelector("style").textContent=css;paginate(dc);
+      var P=[].slice.call(dc.querySelectorAll(".pg")),px=96/25.4,w=Math.round(W*px),h=Math.round(H*px),sc=P.length>60?1.5:2,res=[],xs=new XMLSerializer();if(!P.length)throw new Error("لا توجد صفحات");
+      for(var i=0;i<P.length;i++){
+        if(cb)cb(i+1,P.length);
+        var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+w*sc+'" height="'+h*sc+'" viewBox="0 0 '+w+" "+h+'"><foreignObject x="0" y="0" width="'+w+'" height="'+h+'"><div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="ar" style="width:'+w+"px;height:"+h+"px;background:#fff;color:#000;direction:rtl;font-family:'Segoe UI',Tahoma,Arial,sans-serif\"><style>"+css.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</style>"+xs.serializeToString(P[i])+"</div></foreignObject></svg>";
+        var im=new Image();await new Promise(function(r,j){im.onload=r;im.onerror=function(){j(new Error("تعذّر رسم الصفحة"));};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);});
+        var cv=document.createElement("canvas");cv.width=w*sc;cv.height=h*sc;var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+        var bl=await new Promise(function(r){cv.toBlob(r,"image/jpeg",0.88);});res.push({w:cv.width,h:cv.height,b:new Uint8Array(await bl.arrayBuffer())});cv.width=cv.height=1;
+        await new Promise(function(r){setTimeout(r,0);});
+      }
+      end(ok,pdfBytes(res,W,H));
+    })().catch(function(e){end(no,e);});
+  });
+}
+function save(html,name,cb){return pdf(html,cb).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=String(name||"EduFlow").replace(/[\\\/:*?"<>|&#]+/g," ").replace(/\s+/g," ").trim()+".pdf";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);return b.size;});}
+function build(form0,data,opts){
+  var d=data||{},o=opts||{};d.school=d.school||{};
+  if(form0==="dist")return dist(d);if(form0==="cert_month")return certMonth(d,o);if(form0==="achieve")return achieve(d);if(form0==="sheet")return sheet(d);
+  d.sheets=(d.sheets||[]).map(function(s){s.w=s.w||{m:30,p:30,f:40};if(s.low)s.w={m:25,p:50,f:25};s.students=s.students||[];return s;});
+  var f={marks_official:marksOfficial,marks_side:marksSide,eval_science:evalScience,attendance:attendance}[form0];if(!f)return"";
+  var r=f(d,o),one=d.sheets.length===1?d.sheets[0]:null;
+  return shell((TITLES[form0]||"نموذج")+(one?" - "+(one.section_name||"")+(one.subject&&form0!=="attendance"?" - "+one.subject:""):""),r.css,r.html);
+}
+function nameOf(html){var m=/<title>([^<]*)<\/title>/.exec(html);return m?m[1].replace(/&amp;/g," "):"EduFlow";}
+function open(html,print){var w=g.open("","_blank");if(!w)return false;w.document.open();w.document.write(html);w.document.close();w.focus();if(print!==false)setTimeout(function(){w.print();},700);return true;}
+g.EFForms={build:build,open:open,titles:TITLES,months:MN,src:SRC,form:form,defaults:defaults,titleOf:titleOf,score:scoreOf,pdf:pdf,save:save,nameOf:nameOf};
+})(window);
+
+window.EF_SCHEMA={"groups":[["reg","📒 السجلات"],["tch","🧑‍🏫 أعمال المعلم"],["min","📝 المحاضر والتشكيلات"],["vis","👁️ الزيارات والأداء"],["lev","🏖️ الإجازات والمغادرات"],["cns","🧭 الإرشاد"],["fac","🏫 المرافق والعهدة"],["kg","🧒 الروضة والصفوف 1–3"]],"forms":{"dist":{"g":"min","ic":"🧮","title":"التشكيلات وتوزيع الحصص","kind":"auto","roles":["principal","assistant"],"allow":["assistant","secretary"],"portal":false,"paper":"A4 أفقي"},"min_staff":{"g":"min","ic":"👥","title":"محضر اجتماع المعلمين","roles":["principal","assistant","secretary"],"allow":["assistant","secretary"],"scope":"all","key":"topic","el":[{"t":"info","f":[{"k":"no","l":"رقم الجلسة","t":"text"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"time","l":"وقت الانعقاد","t":"time"},{"k":"end","l":"وقت الانتهاء","t":"time"},{"k":"place","l":"المكان","t":"text"},{"k":"topic","l":"موضوع الاجتماع","t":"text"},{"k":"chair","l":"رئيس الاجتماع","t":"text","au":"principal"},{"k":"rec","l":"مقرر الاجتماع","t":"staff"}]},{"t":"rows","k":"agenda","l":"جدول الأعمال","c":[{"k":"t","l":"البند","w":1}],"n":5},{"t":"area","k":"disc","l":"أبرز ما دار في الاجتماع","h":7},{"t":"rows","k":"dec","l":"القرارات والتوصيات","c":[{"k":"t","l":"القرار / التوصية","w":5},{"k":"w","l":"المسؤول عن التنفيذ","w":2},{"k":"d","l":"موعد التنفيذ","w":1.4}],"n":6},{"t":"rows","k":"att","l":"الحضور","c":[{"k":"n","l":"الاسم","w":3},{"k":"r","l":"الصفة","w":2},{"k":"s","l":"التوقيع","w":2,"t":"blank"}],"n":20,"fill":"staff","two":true},{"t":"sign","l":[["مقرر الاجتماع","rec"],["مدير المدرسة","@principal"]]}]},"min_parents":{"g":"min","ic":"🤝","title":"محضر مجلس أولياء الأمور والمعلمين","roles":["principal","assistant","secretary","counselor"],"allow":["assistant","secretary","counselor"],"scope":"all","key":"topic","el":[{"t":"info","f":[{"k":"no","l":"رقم الجلسة","t":"text"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"time","l":"وقت الانعقاد","t":"time"},{"k":"end","l":"وقت الانتهاء","t":"time"},{"k":"place","l":"المكان","t":"text"},{"k":"topic","l":"موضوع الاجتماع","t":"text"},{"k":"chair","l":"رئيس المجلس","t":"text"},{"k":"rec","l":"مقرر المجلس","t":"staff"},{"k":"cnt","l":"عدد أولياء الأمور الحاضرين","t":"num"}]},{"t":"rows","k":"agenda","l":"جدول الأعمال","c":[{"k":"t","l":"البند","w":1}],"n":5},{"t":"area","k":"disc","l":"أبرز ما دار في الاجتماع","h":7},{"t":"rows","k":"dec","l":"القرارات والتوصيات","c":[{"k":"t","l":"القرار / التوصية","w":5},{"k":"w","l":"المسؤول عن التنفيذ","w":2},{"k":"d","l":"موعد التنفيذ","w":1.4}],"n":6},{"t":"area","k":"req","l":"مطالب أولياء الأمور ومقترحاتهم","h":4},{"t":"rows","k":"att","l":"الحضور","c":[{"k":"n","l":"الاسم","w":3},{"k":"r","l":"صلته بالطالب / الصفة","w":2},{"k":"s","l":"التوقيع","w":2,"t":"blank"}],"n":16,"fill":null,"two":true},{"t":"sign","l":[["مقرر المجلس","rec"],["رئيس المجلس","chair"],["مدير المدرسة","@principal"]]}]},"min_canteen":{"g":"min","ic":"🥪","title":"محضر لجنة المقصف المدرسي","roles":["principal","assistant","secretary"],"allow":["assistant","secretary"],"scope":"all","key":"topic","el":[{"t":"info","f":[{"k":"no","l":"رقم الجلسة","t":"text"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"time","l":"وقت الانعقاد","t":"time"},{"k":"end","l":"وقت الانتهاء","t":"time"},{"k":"place","l":"المكان","t":"text"},{"k":"topic","l":"موضوع الجلسة","t":"text"},{"k":"chair","l":"رئيس اللجنة","t":"text","au":"principal"},{"k":"sup","l":"مشرف المقصف","t":"staff"},{"k":"ten","l":"المتعهد / المستثمر","t":"text"}]},{"t":"rate","k":"chk","l":"متابعة المقصف","opts":["نعم","لا"],"items":[["النظافة والسلامة","نظافة المكان والأدوات والأرضيات."],["النظافة والسلامة","حفظ المواد الغذائية بصورة سليمة وبعيدة عن الشمس."],["النظافة والسلامة","تواريخ الإنتاج والانتهاء صالحة لكل المواد."],["النظافة والسلامة","شهادات خلو الأمراض للعاملين سارية."],["البيع","قائمة الأسعار معلنة في مكان ظاهر."],["البيع","المواد المعروضة من الأصناف المسموح بها."],["البيع","تنظيم وقوف الطلبة ووجود مناوب."],["المالية","تسليم الإيراد وتوثيقه حسب الأصول."]]},{"t":"rows","k":"fin","l":"الحركة المالية","c":[{"k":"t","l":"البيان","w":4},{"k":"i","l":"الوارد (دينار)","w":1.4},{"k":"o","l":"الصادر (دينار)","w":1.4},{"k":"n","l":"ملاحظات","w":2}],"n":4},{"t":"rows","k":"dec","l":"القرارات والتوصيات","c":[{"k":"t","l":"القرار / التوصية","w":5},{"k":"w","l":"المسؤول عن التنفيذ","w":2},{"k":"d","l":"موعد التنفيذ","w":1.4}],"n":6},{"t":"rows","k":"att","l":"أعضاء اللجنة","c":[{"k":"n","l":"الاسم","w":3},{"k":"r","l":"الصفة","w":2},{"k":"s","l":"التوقيع","w":2,"t":"blank"}],"n":6,"fill":null,"two":true},{"t":"sign","l":[["مشرف المقصف","sup"],["مدير المدرسة","@principal"]]}]},"min_plan":{"g":"min","ic":"🎯","title":"الخطة التطويرية والإجرائية","roles":["principal","assistant"],"allow":["assistant","secretary"],"scope":"all","key":"domain","paper":"A4 أفقي","el":[{"t":"info","f":[{"k":"domain","l":"المجال","t":"text","o":["التعلم والتعليم","بيئة الطالب","المدرسة والمجتمع","القيادة والإدارة"]},{"k":"year","l":"العام الدراسي","t":"text","au":"year"},{"k":"date","l":"تاريخ الإعداد","t":"date","au":"today"},{"k":"team","l":"رئيس فريق التطوير","t":"staff"}]},{"t":"area","k":"goal","l":"الهدف العام","h":2},{"t":"area","k":"need","l":"الحاجات والأولويات من التقييم الذاتي","h":3},{"t":"rows","k":"act","l":"الإجراءات","c":[{"k":"t","l":"النتاج / الإجراء","w":4},{"k":"w","l":"المسؤول","w":2},{"k":"d1","l":"من","w":1.2},{"k":"d2","l":"إلى","w":1.2},{"k":"r","l":"المصادر والكلفة","w":2},{"k":"e","l":"مؤشر الأداء","w":2.4},{"k":"s","l":"نسبة الإنجاز","w":1.1}],"n":8},{"t":"area","k":"rev","l":"المتابعة والتقويم","h":3},{"t":"rows","k":"att","l":"فريق التطوير","c":[{"k":"n","l":"الاسم","w":3},{"k":"r","l":"الصفة","w":2},{"k":"s","l":"التوقيع","w":2,"t":"blank"}],"n":8,"fill":null,"two":true},{"t":"sign","l":[["رئيس فريق التطوير","team"],["مدير المدرسة","@principal"]]}]},"min_general":{"g":"min","ic":"📝","title":"محضر لجنة أو مجلس آخر","roles":["principal","assistant","secretary","counselor"],"allow":["assistant","secretary","counselor"],"scope":"all","key":"topic","el":[{"t":"info","f":[{"k":"no","l":"رقم الجلسة","t":"text"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"time","l":"وقت الانعقاد","t":"time"},{"k":"end","l":"وقت الانتهاء","t":"time"},{"k":"place","l":"المكان","t":"text"},{"k":"com","l":"اسم اللجنة أو المجلس","t":"text","o":["مجلس المدرسة","اللجنة المالية","لجنة التبرعات المدرسية","لجنة المشتريات","لجنة الجرد","لجنة السلامة العامة","لجنة النظافة والبيئة","لجنة الأنشطة","مجلس الطلبة","لجنة الامتحانات"]},{"k":"topic","l":"موضوع الجلسة","t":"text"},{"k":"chair","l":"رئيس اللجنة","t":"text","au":"principal"},{"k":"rec","l":"المقرر","t":"staff"}]},{"t":"rows","k":"agenda","l":"جدول الأعمال","c":[{"k":"t","l":"البند","w":1}],"n":5},{"t":"area","k":"disc","l":"المداولات","h":7},{"t":"rows","k":"dec","l":"القرارات والتوصيات","c":[{"k":"t","l":"القرار / التوصية","w":5},{"k":"w","l":"المسؤول عن التنفيذ","w":2},{"k":"d","l":"موعد التنفيذ","w":1.4}],"n":6},{"t":"rows","k":"att","l":"الأعضاء","c":[{"k":"n","l":"الاسم","w":3},{"k":"r","l":"الصفة","w":2},{"k":"s","l":"التوقيع","w":2,"t":"blank"}],"n":10,"fill":null,"two":true},{"t":"sign","l":[["المقرر","rec"],["رئيس اللجنة","chair"],["مدير المدرسة","@principal"]]}]},"visit_class":{"g":"vis","ic":"👁️","title":"تقرير زيارة صفية إشرافية","code":"Form#QF71-1-45rev.a","sup":"إدارة مركز التدريب التربوي / مديرية الإشراف والإسناد التربوي","roles":["principal","assistant"],"allow":["assistant"],"flow":"approve","tight":true,"about":true,"key":"lesson","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1},{"k":"job","l":"وظيفته","t":"text","from":"job"},{"k":"subject","l":"المادة","t":"subject","from":"subj"},{"k":"section","l":"الصف والشعبة","t":"section"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"period","l":"الحصة","t":"num"},{"k":"lesson","l":"موضوع الدرس","t":"text"}]},{"t":"rate","k":"crit","l":"الفعالية","opts":["مناسب","غير مناسب"],"items":[["التخطيط","تحليل المحتوى: شامل لجميع وحدات الكتاب المدرسي الذي يدرسه."],["التخطيط","خطة الوحدة: شاملة لعناصر التخطيط الجديد وقابلة للتنفيذ والتوقيت الزمني مناسب."],["التخطيط","خطة الدرس: واضحة وشاملة لعناصر التخطيط ، أوراق العمل وأدوات التقويم مرفقة في ملف."],["التخطيط","يحرص على استمرارية التخطيط للدروس."],["التخطيط","انسجام التخطيط الدراسي مع خطة الوحدة."],["الإدارة الصفية","يهتم بالبيئة المادية للصف."],["الإدارة الصفية","الاهتمام بالتفاعل الصفي."],["الإدارة الصفية","يوزع وقت الحصة على النتاجات بشكل مناسب."],["تنفيذ التعليم والتعلم","يهيئ للدرس ويمهد له بشكل مناسب."],["تنفيذ التعليم والتعلم","متمكن من مادته العلمية."],["تنفيذ التعليم والتعلم","يوظف خبرات الطلبة في الموقف الصفي."],["تنفيذ التعليم والتعلم","يستخدم استراتيجيات تدريسية أكثر ملائمة للدرس."],["تنفيذ التعليم والتعلم","يربط محتوى الدرس بالحياة العملية."],["تنفيذ التعليم والتعلم","يراعي التسلسل المنطقي في عرض موضوع الدرس."],["تنفيذ التعليم والتعلم","يثير دافعية الطلبة ويعزز استجابتهم."],["تنفيذ التعليم والتعلم","يستخدم وسائل تعليمية مناسبة."],["تنفيذ التعليم والتعلم","ينمي مهارات التفكير لدى الطلبة."],["تنفيذ التعليم والتعلم","يشجع الطلبة على استخدام منظومة التعلم الإلكتروني والبحث على الانترنت ويرشدهم إلى المواقع اللازمة."],["التقويم","يستخدم استراتيجيات وأدوات تقويم مناسبة ومرتبطة بالنتاجات التعليمية للدرس."],["التقويم","تفعيل التعليم المتمازج بما يتناسب مع مضمون الموقف الصفي."],["التقويم","يدمج المناهج المحوسبة بالتدريس الاعتيادي."],["التقويم","يحرص على استمرارية التقويم."],["التقويم","ينظم السجلات التقويمية."],["التقويم","يوظف التقويم في تحسين أداء الطلبة، ينظم سجلات تقويمية محوسبة."],["التقويم","تفعيل التقويم الختامي."]]},{"t":"rows","k":"agree","l":"*** اتفق مع المعلم على","c":[{"k":"t","l":"","w":1}],"n":3},{"t":"sign","l":[["اسم المعلم وتوقيعه","staff"],["الختم الرسمي",""],["إدارة المدرسة","@principal"]]}]},"visit_peer":{"g":"vis","ic":"🔁","title":"تقرير الدرس التطبيقي أو تبادل الزيارات","code":"Form#QF71-1-30rev.a","sup":"إدارة مركز التدريب التربوي / مديرية الإشراف والإسناد التربوي","roles":["principal","assistant","teacher"],"allow":["assistant","teacher"],"flow":"approve","about":true,"key":"lesson","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1},{"k":"job","l":"وظيفته","t":"text","from":"job"},{"k":"subject","l":"المادة","t":"subject","from":"subj"},{"k":"section","l":"الصف والشعبة","t":"section"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"period","l":"الحصة","t":"num"},{"k":"lesson","l":"موضوع الدرس","t":"text"}]},{"t":"rows","k":"att","l":"المعلمون المشاهدون","c":[{"k":"n","l":"الاسم","w":3,"t":"staff"},{"k":"r","l":"وظيفته","w":2},{"k":"s","l":"التوقيع","w":2,"t":"blank"}],"n":3},{"t":"area","k":"out","l":"نتاجات الفعالية","h":3},{"t":"area","k":"a1","l":"تحليل الموقف التعليمي: 1. إدارة الوقت","h":2},{"t":"area","k":"a2","l":"2. وضوح خطة الدرس","h":2},{"t":"area","k":"a3","l":"3. توظيف التقنيات التعليمية","h":2},{"t":"area","k":"a4","l":"4. مراعاة مبادئ التعلم الأساسية","h":2},{"t":"sign","l":[["مدير المدرسة","@principal"],["المشرف التربوي",""],["رئيس قسم الإشراف",""]]}]},"perf":{"g":"vis","ic":"⭐","title":"نموذج تقييم أداء معلم","roles":["principal"],"allow":["assistant"],"flow":"approve","about":true,"key":"year","el":[{"t":"info","f":[{"k":"staff","l":"الاسم الرباعي","t":"staff","ref":1},{"k":"nid","l":"الرقم الوطني","t":"text","from":"nid"},{"k":"min","l":"الرقم الوزاري","t":"text","from":"min"},{"k":"qual","l":"المؤهل العلمي","t":"text","from":"qual"},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"},{"k":"date","l":"التاريخ","t":"date","au":"today"}]},{"t":"rows","k":"goals","l":"الجزء الثالث: الأهداف التي يسهم المعلم في تحقيقها (20%)","c":[{"k":"t","l":"النتائج المطلوب من المعلم تحقيقها","w":4},{"k":"r","l":"النتائج المتحققة","w":4},{"k":"m","l":"العلامة من 5","w":1,"t":"mark"}],"n":4,"out":20,"def":[{"t":"الارتقاء بمستوى الطلبة الأكاديمي في المباحث الدراسية المطورة وفق خطة التطوير التربوي والمعرفي"},{"t":"تفعيل الأنشطة المرافقة للمنهاج في مبحث المادة التي يدرسها"},{"t":"الإسهام في تفعيل التعاون مع بيئة المجتمع المحلي والمدرسة"},{"t":"المساهمة بشكل فعال في بناء الخطة التطورية في مجال التعلم والتعليم للمدرسة"}]},{"t":"score","k":"p4a","l":"الجزء الرابع (أ): المعرفة والسلوك المهني (30%)","max":5,"out":30,"mul":0.6,"items":[["التربية والتعليم في الأردن","المعرفة بالنظام التربوي والإحاطة بالتشريعات الوظيفية والالتزام بالتعليمات وتقبل التوجيهات"],["التربية والتعليم في الأردن","الالتزام بمسؤولياته وواجباته المهنية كافة وتأديتها بإتقان وامانة وكفاءة وفعالية (الطابور الصباحي، المناوبة، أوقات الدوام، إشغال الحصص، تنفيذ توجيهات القيادة المدرسية..) وبأدواره وفق التطوير التربوي."],["الفلسفة الشخصية","لديه رؤية ورسالة واهداف خاصة به منبثقة من رؤية الوزارة ورسالتها وأهدافها، ويوظفها في العملية التعليمية التعلمية"],["الفلسفة الشخصية","الالتزام بالقيم والاتجاهات الايجابية ونشرها على صعيد المدرسة"],["الفلسفة الشخصية","الاهتمام بالمظهر العام والهندام"],["الفلسفة الشخصية","المبادرة والتعاون والعمل بروح الفريق والمشاركة بالنشاطات والمجالس المدرسية،"],["الفلسفة الشخصية","تقبل الطلبة والتعامل معهم بنزاهة واحترام وعدل ومساواة وعدم التمييز بينهم."],["الفلسفة الشخصية","التوجيه المسؤول للطلبة في التعامل مع مشكلاتهم"],["الفلسفة الشخصية","الاتصال والتواصل الفعال مع الادارة المدرسية والزملاء"],["الفلسفة الشخصية","المحافظة على ممتلكات المدرسة وتوجيه طلبته لذلك"]]},{"t":"score","k":"p4b","l":"الجزء الرابع (ب): التميز الوظيفي والإنجازات المهنية (10%)","max":5,"out":10,"mul":0.2,"items":[["القيم والاتجاهات والسلوك المهني","المشاركة في الفرق والأندية واللجان المدرسية"],["القيم والاتجاهات والسلوك المهني","العلاقة مع المجتمع المحلي واولياء الأمور"],["القيم والاتجاهات والسلوك المهني","تقديم حلول واقتراحات تتعلق ب بالأمور الفنية للمدرسة والامور الادارية"],["القيم والاتجاهات والسلوك المهني","المشاركة في تنفيذ الخطة التطويرية والاجرائية للمدرسة"],["الابتكار والإبداع","إشراك طلبته في المسابقات المحلية والوطنية والعالمية"],["الابتكار والإبداع","الحصول على جوائز وطنية ودولية"],["منهجية التنمية المهنية","المشاركة في المبادرات والبرامج التطويرية التربوية (تبني ثقافة التطوير)"],["توظيف التنمية المهنية","المشاركة في مجتمعات التعلم المهنية والورش التدريبية والتفاعل مع الإسناد التربوي"],["توظيف التنمية المهنية","الأبحاث الإجرائية والمنشورات التي تساهم في العملية التربوية"],["استدامة التنمية المهنية","متابعة المستجدات التربوية والتكنولوجية ومواكبتها"]]},{"t":"score","k":"p5","l":"الجزء الخامس (أ): الأداء الصفي — المعايير العامة (15%)","max":5,"out":15,"mul":0.2,"items":[["التخطيط للتعلّم","تنفيذ الخطط المدرسية في الموقف الصفي"],["تنفيذ عمليات التعلّم والتعليم","التمهيد للدرس ومراعاة التكامل الرأسي والأفقي"],["تنفيذ عمليات التعلّم والتعليم","مراعاة التسلسل المنطقي في تدريس المحتوى التعليمي"],["تنفيذ عمليات التعلّم والتعليم","الاستثمار الأمثل للوقت لتحقيق النتاجات التعليمية"],["تنفيذ عمليات التعلّم والتعليم","استخدام الاتصال الفعال(اللغة السليمة ، لغة الجسد، التواصل البصري)"],["تنفيذ عمليات التعلّم والتعليم","توظيف استراتيجيات تعلم النشط بفاعلية وتنويعها"],["تنفيذ عمليات التعلّم والتعليم","المختبرات، الطلبة ربط التعلّم بالحياة"],["تنفيذ عمليات التعلّم والتعليم","الدعم المتمايز ومراعاة الفروق الفردية"],["تقويم التعلّم","توظيف التقويم بأنواعه المختلفة واستخدام استراتيجيات التقويم وأدواته لدعم تعلم الطلبة"],["تقويم التعلّم","توظيف نتائج تحليل التقويم لتحسين التعلم"],["الأوعية المعرفية","توظيف مصادر التعلم المتنوعة بفاعلية لدعم تعلم الطلبة (المختبرات، التكنولوجيا، مصادر المعرفة العالمية)"],["الدعم النفسي الاجتماعي","توفير بيئة تعليمية آمنة وراعية وداعمة لتعزيز فرص التعلم لدى الطلبة"],["الابتكار والإبداع","توفير فرص لدعم واستثمار ابداعات وابتكارات الطلبة"],["المهارات الحياتية","استخدام المهارات الحياتية في الموقف التعليمي"],["مسؤولية التعلّم","توظيف كفايات التعلم الذاتي عند الطلبة"]]},{"t":"rows","k":"p5b","l":"الجزء الخامس (ب): المعايير التخصصية من زيارة المشرف (10%)","c":[{"k":"t","l":"المعيار التخصصي للمبحث","w":7},{"k":"m","l":"العلامة من 5","w":1,"t":"mark"}],"n":10,"out":10,"mul":0.2},{"t":"score","k":"p6","l":"الجزء السادس: الأداء التعليمي اللاصفي (15%)","max":5,"out":15,"mul":0.2,"items":[["المعرفة الأكاديمية","المعرفة الاكاديمية بالتخصص ( دقة المعلومات وحداثتها )"],["الإطار العام للمنهاج","المعرفة بالإطار العام للمنهاج وللنتاجات العامة والخاصة وتوظيفه لها في الغرفة الصفية"],["التخطيط للتعلم","إعداد خطة فصلية / سنوية مبنية على تحليل المحتوى الدراسي."],["التخطيط للتعلم","إعداد الخطة اليومية واوراق العمل والملاحق الخاصة بها ( تنوع النتاجات وشموليتها ، مناسبة استراتيجيات التدريس والتقويم والتأمل الذاتي ، ... الخ"],["التخطيط للتعلم","الخطط والانشطة العلاجية والإثرائية للطلبة"],["تنفيذ عمليات التعلم والتعليم","متابعة الأنشطة اللاصفية وتوظيف المختبرات ومصادر التعلم المختلفة وتوثيق الإنجاز في السجلات المناسبة"],["تقويم التعلم","بناء الاختبارات وتنفيذها استناداً على جدول المواصفات ومواصفات الاختبار الجيد"],["تقويم التعلم","تحليل نتائج الاختبار ويقدم الدعم للطلاب بناء على نتائج الاختبارات"],["تقويم التعلم","تنظيم سجلات العلامات الرئيس والجانبي وسجلات وادوات التقويم الواقعي"],["تقويم التعلم","التواصل مع اولياء الامور فيما يتعلق بنتائج الطلبة"],["الدعم النفسي الاجتماعي","متابعة السجلات المدرسية وتنظيم ملفات الطلبة ومتابعة اعمال مربي الصف"],["الدعم النفسي الاجتماعي","متابعة غياب الطلبة وتعبئة السجل الخاص بالحضور"],["منهجية التنمية المهنية","بناء خطة النمو المهني المستندة للمعايير المهنية وفق الاحتياجات وتحديثها باستمرار وتنفيذها بالتعاون مع المشرف التربوي"],["توظيف التنمية المهنية","الاحتفاظ بملف انجاز منظم وشامل ومحدث بشكل مستمر"],["منهجية البحث العلمي","استخدام مهارات البحث العلمي واكسابها للطلبة لتطوير العملية التعليمية والتعلمية"]]},{"t":"total","k":"tot","l":"المجموع من (100)","of":100,"from":["goals","p4a","p4b","p5","p5b","p6"],"scale":[[90,"ممتاز"],[80,"جيد جداً"],[70,"جيد"],[60,"مقبول"],[0,"ضعيف"]]},{"t":"area","k":"r1","l":"توصيات مدير المدرسة","h":2},{"t":"area","k":"r2","l":"توصيات المشرف التربوي","h":2},{"t":"sign","l":[["المعلم","staff"],["مدير المدرسة","@principal"],["المشرف التربوي",""],["مدير التربية",""]]}]},"leave_annual":{"ic":"🏖️","title":"طلب إجازة","el":[{"t":"info","f":[{"k":"staff","l":"الاسم","t":"staff","ref":1,"self":1},{"k":"min","l":"الرقم الوزاري","t":"text","from":"min"},{"k":"job","l":"الوظيفة","t":"text","from":"job"},{"k":"rank","l":"الدرجة","t":"text","from":"rank"},{"k":"type","l":"نوع الإجازة","t":"sel","o":["سنوية","عرضية","مرضية","أمومة / أبوة","حج","بدون راتب","أخرى"]},{"k":"from","l":"من تاريخ","t":"date","au":"today"},{"k":"to","l":"إلى تاريخ","t":"date","au":"today"},{"k":"days","l":"عدد الأيام","t":"num","calc":"days"},{"k":"phone","l":"الهاتف أثناء الإجازة","t":"text","from":"phone"},{"k":"addr","l":"العنوان أثناء الإجازة","t":"text","from":"addr"}]},{"t":"area","k":"reason","l":"سبب الإجازة","h":3},{"t":"info","f":[{"k":"sub","l":"المعلم البديل / من يقوم بالعمل","t":"text"},{"k":"date","l":"تاريخ الطلب","t":"date","au":"today"}]},{"t":"dec","l":"تنسيب مدير المدرسة"},{"t":"sign","l":[["توقيع طالب الإجازة","staff"],["مدير المدرسة","@principal"]]}],"g":"lev","roles":["principal","assistant","teacher","homeroom","secretary","counselor","librarian","lab_it","lab_sci"],"allow":["assistant","teacher","homeroom","secretary","counselor","librarian","lab_it","lab_sci"],"flow":"request","key":"type"},"leave_exit":{"ic":"🚪","title":"ورقة مغادرة","el":[{"t":"info","f":[{"k":"staff","l":"الاسم","t":"staff","ref":1,"self":1},{"k":"min","l":"الرقم الوزاري","t":"text","from":"min"},{"k":"job","l":"الوظيفة","t":"text","from":"job"},{"k":"day","l":"يوم المغادرة","t":"text","au":"day"},{"k":"date","l":"تاريخها","t":"date","au":"today"},{"k":"time","l":"وقت المغادرة (الساعة)","t":"time"},{"k":"back","l":"وقت العودة","t":"time"},{"k":"type","l":"نوع المغادرة","t":"sel","o":["خاصة","رسمية"]},{"k":"dest","l":"مكان الذهاب","t":"text"}]},{"t":"p","x":"أرجو التكرم بالموافقة على مغادرتي الدوام الرسمي للأسباب المبينة أدناه:"},{"t":"area","k":"reason","l":"سبب المغادرة","h":3},{"t":"dec","l":"رأي مدير المدرسة"},{"t":"sign","l":[["توقيع الموظف","staff"],["مدير المدرسة","@principal"]]}],"g":"lev","roles":["principal","assistant","teacher","homeroom","secretary","counselor","librarian","lab_it","lab_sci"],"allow":["assistant","teacher","homeroom","secretary","counselor","librarian","lab_it","lab_sci"],"flow":"request","key":"type"},"plan_sem":{"g":"tch","ic":"🗓️","title":"الخطة الفصلية","paper":"A4 أفقي","roles":["principal","assistant","teacher"],"allow":["assistant","teacher"],"flow":"own","key":"subject","ai":"خطة فصلية","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1,"self":1},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"section","l":"الصف","t":"section"},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"},{"k":"unit","l":"عنوان الوحدة","t":"text"},{"k":"hours","l":"عدد الحصص","t":"num"},{"k":"from","l":"من تاريخ","t":"date","au":"today"},{"k":"to","l":"إلى تاريخ","t":"date","au":"today"}]},{"t":"rows","k":"plan","l":"عناصر الخطة","c":[{"k":"g","l":"النتاجات العامة","w":3},{"k":"m","l":"المواد والتجهيزات (مصادر التعلم)","w":2},{"k":"s","l":"استراتيجيات التدريس","w":2},{"k":"e","l":"التقويم: الاستراتيجية","w":1.6},{"k":"t","l":"التقويم: الأداة","w":1.4},{"k":"a","l":"أنشطة مرافقة","w":2},{"k":"r","l":"التأمل الذاتي حول الوحدة","w":2}],"n":6},{"t":"area","k":"home","l":"معلومات عامة عن الطلبة","h":2},{"t":"sign","l":[["إعداد المعلم","staff"],["مدير المدرسة","@principal"],["المشرف التربوي",""]]}]},"plan_lesson":{"g":"tch","ic":"📖","title":"خطة درس","paper":"A4 أفقي","roles":["principal","assistant","teacher"],"allow":["assistant","teacher"],"flow":"own","key":"lesson","ai":"خطة درس","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1,"self":1},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"section","l":"الصف والمستوى","t":"section"},{"k":"unit","l":"عنوان الوحدة","t":"text"},{"k":"lesson","l":"عنوان الدرس","t":"text"},{"k":"hours","l":"عدد الحصص","t":"num"},{"k":"from","l":"التاريخ من","t":"date","au":"today"},{"k":"to","l":"إلى","t":"date","au":"today"},{"k":"prev","l":"التعلم القبلي","t":"text"},{"k":"ver","l":"التكامل الرأسي","t":"text"},{"k":"hor","l":"التكامل الأفقي","t":"text"}]},{"t":"rows","k":"steps","l":"سير الدرس","c":[{"k":"g","l":"النتاجات الخاصة","w":3},{"k":"m","l":"المواد والأدوات والتجهيزات","w":2},{"k":"s","l":"استراتيجيات التدريس","w":1.6},{"k":"e","l":"استراتيجية التقويم","w":1.4},{"k":"t","l":"أداة التقويم","w":1.3},{"k":"x","l":"التنفيذ","w":4},{"k":"d","l":"الزمن","w":0.8}],"n":5},{"t":"rows","k":"fol","l":"جدول المتابعة اليومي","c":[{"k":"d","l":"اليوم والتاريخ","w":2},{"k":"c","l":"الشعبة","w":1},{"k":"p","l":"الحصة","w":1},{"k":"g","l":"النتاجات المتحققة","w":3},{"k":"h","l":"الواجب البيتي","w":3}],"n":3},{"t":"area","k":"r1","l":"التأمل الذاتي: أشعر بالرضا عن","h":2},{"t":"area","k":"r2","l":"تحديات واجهتني، واقتراحات للتحسين","h":2},{"t":"sign","l":[["إعداد المعلم","staff"],["مدير المدرسة","@principal"],["المشرف التربوي",""]]}]},"plan_remedial":{"g":"tch","ic":"🩹","title":"الخطة العلاجية","paper":"A4 أفقي","roles":["principal","assistant","teacher","counselor"],"allow":["assistant","teacher","counselor"],"flow":"own","key":"subject","ai":"خطة علاجية","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1,"self":1},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"section","l":"الصف والشعبة","t":"section"},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"dur","l":"مدة الخطة","t":"text"},{"k":"tool","l":"أداة التشخيص","t":"text","o":["اختبار تشخيصي","نتائج التقويم الأول","نتائج نهاية الفصل","ملاحظة المعلم"]}]},{"t":"area","k":"diag","l":"نتائج التشخيص","h":2},{"t":"rows","k":"skl","l":"المهارات والإجراءات","c":[{"k":"k","l":"المجال / المهارة","w":2},{"k":"p","l":"الصعوبة","w":3},{"k":"g","l":"الهدف العلاجي","w":3},{"k":"a","l":"الأنشطة والاستراتيجيات","w":3},{"k":"e","l":"التقويم","w":2},{"k":"d","l":"الموعد","w":1.2}],"n":6},{"t":"rows","k":"stu","l":"الطلبة المستهدفون","c":[{"k":"n","l":"اسم الطالب","w":3,"t":"student"},{"k":"b","l":"قبل الخطة","w":1},{"k":"a","l":"بعد الخطة","w":1},{"k":"r","l":"ملاحظات","w":2}],"n":10,"two":true,"fill":"weak"},{"t":"area","k":"res","l":"نتائج الخطة والتوصيات","h":2},{"t":"sign","l":[["المعلم","staff"],["المرشد التربوي",""],["مدير المدرسة","@principal"]]}]},"weak_follow":{"g":"tch","ic":"📉","title":"متابعة الطلبة ضعاف المستوى","roles":["principal","assistant","teacher","counselor"],"allow":["assistant","teacher","counselor"],"flow":"own","key":"subject","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1,"self":1},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"section","l":"الصف والشعبة","t":"section"},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"date","l":"التاريخ","t":"date","au":"today"}]},{"t":"rows","k":"stu","l":"الطلبة","c":[{"k":"n","l":"اسم الطالب","w":3,"t":"student"},{"k":"m","l":"العلامة","w":1},{"k":"p","l":"نقاط الضعف","w":3},{"k":"a","l":"الإجراء","w":3},{"k":"d","l":"التاريخ","w":1.3},{"k":"r","l":"مدى التحسن","w":1.4}],"n":15,"fill":"weak"},{"t":"area","k":"rec","l":"التوصيات","h":2},{"t":"sign","l":[["المعلم","staff"],["المرشد التربوي",""],["مدير المدرسة","@principal"]]}]},"exam_paper":{"g":"tch","ic":"🧾","title":"ورقة امتحان","roles":["principal","assistant","teacher"],"allow":["assistant","teacher"],"flow":"own","key":"name","ai":"امتحان","layout":"exam","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1,"self":1},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"section","l":"الصف والشعبة","t":"section"},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"},{"k":"name","l":"اسم الامتحان","t":"text","o":["اختبار التقويم الأول","اختبار نهاية الفصل","اختبار قصير","ورقة عمل"]},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"time","l":"مدة الامتحان (دقيقة)","t":"num"},{"k":"total","l":"العلامة الكلية","t":"num"}]},{"t":"area","k":"note","l":"تعليمات للطالب","h":2},{"t":"rows","k":"q","l":"الأسئلة","c":[{"k":"q","l":"نص السؤال","w":5},{"k":"o","l":"الخيارات (يفصل بينها |)","w":3},{"k":"m","l":"العلامة","w":0.8},{"k":"a","l":"الإجابة النموذجية","w":3},{"k":"n","l":"أسطر للحل","w":0.8}],"n":10}]},"pd_log":{"g":"tch","ic":"🎓","title":"سجل النمو المهني","roles":["principal","assistant","teacher","counselor","librarian","lab_it","lab_sci"],"allow":["assistant","teacher","homeroom","secretary","counselor","librarian","lab_it","lab_sci"],"flow":"own","key":"year","el":[{"t":"info","f":[{"k":"staff","l":"الاسم","t":"staff","ref":1,"self":1},{"k":"min","l":"الرقم الوزاري","t":"text","from":"min"},{"k":"job","l":"الوظيفة","t":"text","from":"job"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"}]},{"t":"rows","k":"pd","l":"الدورات والورش والبحوث","c":[{"k":"t","l":"البرنامج / الدورة","w":3},{"k":"o","l":"الجهة المنفذة","w":2},{"k":"d","l":"من","w":1.2},{"k":"e","l":"إلى","w":1.2},{"k":"h","l":"الساعات","w":0.9},{"k":"p","l":"المكان","w":1.5},{"k":"r","l":"الأثر في العمل","w":3}],"n":10},{"t":"area","k":"next","l":"الحاجات التدريبية القادمة","h":3},{"t":"sign","l":[["صاحب السجل","staff"],["مدير المدرسة","@principal"]]}]},"aids":{"g":"tch","ic":"🧰","title":"سجل الوسائل والتقنيات التعليمية","roles":["principal","assistant","teacher"],"allow":["assistant","teacher"],"flow":"own","key":"subject","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1,"self":1},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"}]},{"t":"rows","k":"aid","l":"الوسائل","c":[{"k":"t","l":"الوسيلة","w":3},{"k":"l","l":"الدرس / الوحدة","w":3},{"k":"c","l":"الصف","w":1.2},{"k":"d","l":"تاريخ الاستخدام","w":1.4},{"k":"b","l":"من إعداد","w":1.6},{"k":"r","l":"ملاحظات","w":2}],"n":15},{"t":"sign","l":[["المعلم","staff"],["مدير المدرسة","@principal"]]}]},"trip_consent":{"g":"tch","ic":"🚌","title":"موافقة ولي الأمر على رحلة أو زيارة","roles":["principal","assistant","teacher","homeroom"],"allow":["assistant","teacher","homeroom"],"flow":"own","key":"place","layout":"trip","per":"student","note":"حسب تعليمات الرحلات والزيارات لسنة 2026: الرحلات من 1/10 إلى 15/11، ومن 15/3 إلى 31/5. مدارس الذكور: الأحد والثلاثاء والخميس. وتلزم موافقة المديرية المسبقة.","el":[{"t":"info","f":[{"k":"staff","l":"مشرف الرحلة","t":"staff","ref":1,"self":1},{"k":"section","l":"الصف والشعبة (تُطبع ورقة لكل طالب)","t":"section"},{"k":"kind","l":"النوع","t":"sel","o":["رحلة مدرسية","زيارة علمية","زيارة ميدانية"]},{"k":"place","l":"المكان","t":"text"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"go","l":"وقت الانطلاق","t":"time"},{"k":"back","l":"وقت العودة","t":"time"},{"k":"cost","l":"الكلفة (دينار)","t":"text"},{"k":"dl","l":"آخر موعد لتسليم الموافقة","t":"date","au":"today"}]},{"t":"area","k":"note","l":"تعليمات للطلبة","h":2}]},"cert_month":{"g":"tch","ic":"🏅","title":"الشهادة الشهرية","kind":"cert","roles":["principal","assistant","homeroom"],"allow":["assistant","homeroom"],"paper":"A4، شهادتان في الصفحة"},"achieve":{"g":"tch","ic":"🗃️","title":"ملف إنجاز المعلم","kind":"achieve","roles":["principal","assistant","teacher","counselor","librarian","lab_it","lab_sci"],"allow":["assistant","teacher","homeroom","secretary","counselor","librarian","lab_it","lab_sci"],"paper":"A4 عمودي"},"parent_meet":{"g":"cns","ic":"🤝","title":"مقابلة ولي أمر","roles":["principal","assistant","counselor","homeroom"],"allow":["assistant","counselor","homeroom","teacher"],"flow":"own","key":"reason","el":[{"t":"info","f":[{"k":"student","l":"اسم الطالب","t":"student","ref":1},{"k":"section","l":"الصف والشعبة","t":"section","sf":"section"},{"k":"par","l":"اسم ولي الأمر","t":"text"},{"k":"rel","l":"صلته بالطالب","t":"text","o":["الأب","الأم","الأخ","الجد","العم","الخال"]},{"k":"phone","l":"الهاتف","t":"text","sf":"phone"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"time","l":"الوقت","t":"time"},{"k":"how","l":"طريقة المقابلة","t":"sel","o":["حضورية","هاتفية"]},{"k":"by","l":"أجرى المقابلة","t":"staff","self":1},{"k":"reason","l":"موضوع المقابلة","t":"text","o":["التحصيل","الغياب","السلوك","التأخر الصباحي","بطلب من ولي الأمر"]}]},{"t":"area","k":"disc","l":"ما دار في المقابلة","h":5},{"t":"rows","k":"rec","l":"التوصيات والإجراءات المتفق عليها","c":[{"k":"t","l":"الإجراء","w":4},{"k":"w","l":"المسؤول","w":2},{"k":"d","l":"الموعد","w":1.4}],"n":4},{"t":"area","k":"fol","l":"المتابعة","h":2},{"t":"sign","l":[["ولي الأمر","par"],["أجرى المقابلة","by"],["مدير المدرسة","@principal"]]}]},"ind_guid":{"g":"cns","ic":"🗣️","title":"سجل المقابلات الفردية","roles":["principal","counselor"],"allow":["counselor"],"flow":"own","key":"student","secret":true,"el":[{"t":"info","f":[{"k":"student","l":"اسم الطالب","t":"student","ref":1},{"k":"section","l":"الصف والشعبة","t":"section","sf":"section"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"time","l":"الوقت","t":"time"},{"k":"src","l":"مصدر الإحالة","t":"text","o":["الطالب نفسه","مربي الصف","المعلم","المدير","ولي الأمر"]},{"k":"no","l":"رقم الجلسة","t":"num"},{"k":"by","l":"المرشد","t":"staff","self":1}]},{"t":"area","k":"why","l":"سبب المقابلة","h":3},{"t":"area","k":"sum","l":"ملخص المقابلة","h":6},{"t":"area","k":"act","l":"الإجراءات والتوصيات","h":4},{"t":"info","f":[{"k":"nx","l":"موعد الجلسة القادمة","t":"date","au":"today"}]},{"t":"sign","l":[["المرشد التربوي","by"]]}]},"case_study":{"g":"cns","ic":"📂","title":"دراسة حالة","roles":["principal","counselor"],"allow":["counselor"],"flow":"own","key":"prob","secret":true,"el":[{"t":"info","f":[{"k":"student","l":"اسم الطالب","t":"student","ref":1},{"k":"section","l":"الصف والشعبة","t":"section","sf":"section"},{"k":"birth","l":"تاريخ الولادة","t":"text","sf":"birth"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"by","l":"المرشد","t":"staff","self":1},{"k":"prob","l":"المشكلة","t":"text"}]},{"t":"area","k":"fam","l":"الوضع الأسري","h":3},{"t":"area","k":"aca","l":"الوضع التحصيلي","h":3},{"t":"area","k":"soc","l":"الوضع السلوكي والاجتماعي","h":3},{"t":"area","k":"dia","l":"تحليل المشكلة وأسبابها","h":4},{"t":"rows","k":"plan","l":"الخطة الإرشادية","c":[{"k":"g","l":"الهدف","w":3},{"k":"m","l":"الأسلوب الإرشادي","w":3},{"k":"d","l":"التاريخ","w":1.3},{"k":"r","l":"النتيجة","w":3}],"n":5},{"t":"area","k":"end","l":"النتيجة النهائية والتوصيات","h":3},{"t":"sign","l":[["المرشد التربوي","by"],["مدير المدرسة","@principal"]]}]},"grp_guid":{"g":"cns","ic":"👥","title":"سجل الإرشاد والتوجيه الجمعي","roles":["principal","counselor"],"allow":["counselor"],"flow":"own","key":"topic","el":[{"t":"info","f":[{"k":"by","l":"المرشد","t":"staff","self":1},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"},{"k":"topic","l":"البرنامج / الموضوع العام","t":"text"}]},{"t":"rows","k":"ses","l":"الجلسات","c":[{"k":"d","l":"التاريخ","w":1.3},{"k":"k","l":"النوع (إرشاد / توجيه)","w":1.4},{"k":"c","l":"الصف والشعبة","w":1.4},{"k":"n","l":"عدد الطلبة","w":1},{"k":"t","l":"الموضوع","w":3},{"k":"g","l":"الهدف","w":3},{"k":"r","l":"النتائج","w":2}],"n":12},{"t":"sign","l":[["المرشد التربوي","by"],["مدير المدرسة","@principal"]]}]},"lib_book":{"g":"fac","ic":"📚","title":"حجز حصة إشغال في مكتبة المدرسة","code":"Form # QF70-2-30 Rev. a","roles":["principal","assistant","teacher","librarian"],"allow":["assistant","teacher","librarian"],"flow":"request","dc":["librarian"],"dcl":"رد أمين المكتبة","key":"lesson","el":[{"t":"info","f":[{"k":"staff","l":"معلم المادة","t":"staff","ref":1,"self":1},{"k":"cnt","l":"عدد الشعب","t":"num"}]},{"t":"kv","f":[{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"section","l":"الصف والشعبة","t":"section"},{"k":"period","l":"ترتيب الحصة","t":"num"},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"lesson","l":"عنوان الدرس / الهدف العام","t":"text"},{"k":"src","l":"مصادر وأوعية المعلومات التي يحتاجها","t":"text"}]},{"t":"sign","l":[["معلم المادة","staff"],["أمين المكتبة",""],["مدير المدرسة","@principal"]]}]},"lib_loan":{"g":"fac","ic":"🔖","title":"سجل إعارة كتب المكتبة","ref":"QF70-2-39","roles":["principal","assistant","librarian"],"allow":["assistant","librarian"],"scope":"all","key":"month","el":[{"t":"info","f":[{"k":"month","l":"الشهر / الفترة","t":"text"},{"k":"by","l":"أمين المكتبة","t":"staff","self":1},{"k":"year","l":"العام الدراسي","t":"text","au":"year"}]},{"t":"rows","k":"ln","l":"الإعارات","c":[{"k":"n","l":"اسم المستعير","w":3,"t":"student"},{"k":"c","l":"الصف / الوظيفة","w":1.4},{"k":"b","l":"عنوان الكتاب","w":3},{"k":"o","l":"رقم الكتاب","w":1.1},{"k":"d","l":"تاريخ الإعارة","w":1.3},{"k":"e","l":"موعد الإعادة","w":1.3},{"k":"r","l":"أُعيد في","w":1.3}],"n":20},{"t":"sign","l":[["أمين المكتبة","by"],["مدير المدرسة","@principal"]]}]},"lib_hand":{"g":"fac","ic":"🗝️","title":"تسليم وتسلّم عهدة المكتبة","roles":["principal","assistant","librarian"],"allow":["assistant","librarian"],"scope":"all","key":"why","el":[{"t":"info","f":[{"k":"from","l":"المسلِّم","t":"staff"},{"k":"to","l":"المستلِم","t":"staff","self":1},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"why","l":"سبب التسليم","t":"text","o":["نقل","إجازة","تغيير المهام","بداية العام","نهاية العام"]}]},{"t":"rows","k":"it","l":"المواد","c":[{"k":"t","l":"المادة / العنوان","w":4},{"k":"n","l":"الرقم","w":1.3},{"k":"q","l":"العدد","w":1},{"k":"s","l":"الحالة","w":1.6},{"k":"r","l":"ملاحظات","w":2}],"n":18},{"t":"area","k":"dif","l":"الزيادة أو النقص","h":2},{"t":"sign","l":[["المسلِّم","from"],["المستلِم","to"],["مدير المدرسة","@principal"]]}]},"lab_day":{"g":"fac","ic":"🧪","title":"سجل العمل المخبري اليومي","ref":"QF70-2-27","roles":["principal","assistant","lab_sci"],"allow":["assistant","lab_sci"],"scope":"all","key":"month","el":[{"t":"info","f":[{"k":"month","l":"الشهر / الفترة","t":"text"},{"k":"by","l":"قيّم المختبر","t":"staff","self":1},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"}]},{"t":"rows","k":"ex","l":"التجارب والأنشطة","c":[{"k":"d","l":"اليوم والتاريخ","w":1.5},{"k":"p","l":"الحصة","w":0.8},{"k":"c","l":"الصف والشعبة","w":1.3},{"k":"s","l":"المبحث","w":1.2},{"k":"t","l":"التجربة / النشاط","w":3.4},{"k":"m","l":"المواد والأدوات","w":2.6},{"k":"w","l":"المعلم","w":2,"t":"staff"},{"k":"r","l":"ملاحظات","w":1.4}],"n":16},{"t":"sign","l":[["قيّم المختبر","by"],["مدير المدرسة","@principal"]]}],"paper":"A4 أفقي"},"lab_month":{"g":"fac","ic":"📊","title":"التقرير الشهري للعمل المخبري","ref":"QF70-2-22","roles":["principal","assistant","lab_sci"],"allow":["assistant","lab_sci"],"scope":"all","key":"month","el":[{"t":"info","f":[{"k":"month","l":"الشهر","t":"text"},{"k":"by","l":"قيّم المختبر","t":"staff","self":1},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"},{"k":"date","l":"التاريخ","t":"date","au":"today"}]},{"t":"rows","k":"st","l":"التجارب المنفذة","c":[{"k":"s","l":"المبحث","w":2},{"k":"c","l":"الصف","w":1.4},{"k":"q","l":"التجارب المقررة","w":1.4},{"k":"x","l":"المنفذة","w":1.2},{"k":"r","l":"سبب عدم التنفيذ","w":3}],"n":10},{"t":"area","k":"need","l":"النواقص من المواد والأجهزة","h":3},{"t":"area","k":"safe","l":"ملاحظات السلامة","h":2},{"t":"area","k":"rec","l":"التوصيات","h":2},{"t":"sign","l":[["قيّم المختبر","by"],["مدير المدرسة","@principal"]]}]},"pc_book":{"g":"fac","ic":"💻","title":"حجز حصة في مختبر الحاسوب","ref":"QF70-2-32","roles":["principal","assistant","teacher","lab_it"],"allow":["assistant","teacher","lab_it"],"flow":"request","dc":["lab_it"],"dcl":"رد قيّم مختبر الحاسوب","key":"lesson","el":[{"t":"info","f":[{"k":"staff","l":"معلم المادة","t":"staff","ref":1,"self":1}]},{"t":"kv","f":[{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"section","l":"الصف والشعبة","t":"section"},{"k":"period","l":"ترتيب الحصة","t":"num"},{"k":"subject","l":"المبحث","t":"subject","from":"subj"},{"k":"lesson","l":"عنوان الدرس / النشاط","t":"text"},{"k":"src","l":"البرمجيات والأجهزة المطلوبة","t":"text"}]},{"t":"sign","l":[["معلم المادة","staff"],["قيّم المختبر",""],["مدير المدرسة","@principal"]]}]},"pc_month":{"g":"fac","ic":"🖥️","title":"التقرير الشهري لإشغال مختبر الحاسوب","ref":"QF70-2-34","roles":["principal","assistant","lab_it"],"allow":["assistant","lab_it"],"scope":"all","key":"month","el":[{"t":"info","f":[{"k":"month","l":"الشهر","t":"text"},{"k":"by","l":"قيّم المختبر","t":"staff","self":1},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"},{"k":"ok","l":"الأجهزة الصالحة","t":"num"},{"k":"bad","l":"الأجهزة المعطلة","t":"num"}]},{"t":"rows","k":"us","l":"الإشغال","c":[{"k":"s","l":"المبحث","w":2},{"k":"t","l":"المعلم","w":2.4,"t":"staff"},{"k":"c","l":"الصف والشعبة","w":1.4},{"k":"q","l":"عدد الحصص","w":1.1},{"k":"r","l":"ملاحظات","w":2}],"n":12},{"t":"area","k":"flt","l":"الأعطال وما تم بشأنها","h":3},{"t":"sign","l":[["قيّم المختبر","by"],["مدير المدرسة","@principal"]]}]},"visitors":{"g":"fac","ic":"🚶","title":"سجل الزوار","roles":["principal","assistant","secretary"],"allow":["assistant","secretary"],"scope":"all","key":"month","paper":"A4 أفقي","el":[{"t":"info","f":[{"k":"month","l":"الشهر / الفترة","t":"text"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"}]},{"t":"rows","k":"vs","l":"الزوار","c":[{"k":"d","l":"اليوم والتاريخ","w":1.6},{"k":"n","l":"اسم الزائر","w":3},{"k":"o","l":"الجهة / الصفة","w":2.4},{"k":"w","l":"سبب الزيارة","w":3},{"k":"i","l":"الدخول","w":0.9},{"k":"e","l":"الخروج","w":0.9},{"k":"s","l":"التوقيع","w":1.4,"t":"blank"}],"n":16},{"t":"area","k":"rec","l":"ملاحظات الزوار الرسميين وتوصياتهم","h":3},{"t":"sign","l":[["مدير المدرسة","@principal"]]}]},"maint":{"g":"fac","ic":"🔧","title":"طلب صيانة","roles":["principal","assistant","teacher","homeroom","secretary","counselor","librarian","lab_it","lab_sci"],"allow":["assistant","teacher","homeroom","secretary","counselor","librarian","lab_it","lab_sci"],"flow":"request","key":"what","dcl":"قرار مدير المدرسة","el":[{"t":"info","f":[{"k":"staff","l":"مقدم الطلب","t":"staff","ref":1,"self":1},{"k":"job","l":"الوظيفة","t":"text","from":"job"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"what","l":"نوع الصيانة","t":"text","o":["كهرباء","مياه وصرف","أبواب ونوافذ","مقاعد وأثاث","أجهزة حاسوب","تدفئة","دهان","سباكة"]},{"k":"place","l":"المكان","t":"text"},{"k":"urg","l":"الأولوية","t":"sel","o":["عادية","عاجلة","خطر على السلامة"]}]},{"t":"area","k":"desc","l":"وصف العطل","h":4},{"t":"dec","l":"قرار مدير المدرسة"},{"t":"rows","k":"done","l":"التنفيذ","c":[{"k":"w","l":"الجهة المنفذة","w":3},{"k":"d","l":"تاريخ التنفيذ","w":1.4},{"k":"c","l":"الكلفة (دينار)","w":1.2},{"k":"r","l":"ملاحظات","w":3}],"n":2},{"t":"sign","l":[["مقدم الطلب","staff"],["مدير المدرسة","@principal"]]}]},"books_in":{"g":"fac","ic":"📦","title":"تسلّم الكتب المدرسية","roles":["principal","assistant","secretary"],"allow":["assistant","secretary"],"scope":"all","key":"title","el":[{"t":"info","f":[{"k":"title","l":"الموضوع","t":"text"},{"k":"by","l":"السكرتير","t":"staff","self":1},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"}]},{"t":"rows","k":"bk","l":"الكتب","c":[{"k":"t","l":"اسم الكتاب","w":3.6},{"k":"c","l":"الصف","w":1.2},{"k":"p","l":"الجزء / الفصل","w":1.2},{"k":"q","l":"المطلوب","w":1},{"k":"x","l":"المستلم","w":1},{"k":"d","l":"الفرق","w":1},{"k":"s","l":"الحالة","w":1.2}],"n":18},{"t":"area","k":"rec","l":"ملاحظات","h":2},{"t":"sign","l":[["السكرتير","by"],["مدير المدرسة","@principal"]]}]},"books_diff":{"g":"fac","ic":"⚖️","title":"المواد الزائدة والناقصة","roles":["principal","assistant","secretary"],"allow":["assistant","secretary"],"scope":"all","key":"title","el":[{"t":"info","f":[{"k":"title","l":"الموضوع","t":"text"},{"k":"by","l":"السكرتير","t":"staff","self":1},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"year","l":"العام الدراسي","t":"text","au":"year"}]},{"t":"rows","k":"bk","l":"الكتب","c":[{"k":"t","l":"المادة / الكتاب","w":3.6},{"k":"c","l":"الصف","w":1.2},{"k":"q","l":"الموجود","w":1},{"k":"x","l":"الحاجة","w":1},{"k":"a","l":"الزيادة","w":1},{"k":"b","l":"النقص","w":1},{"k":"r","l":"ملاحظات","w":2}],"n":18},{"t":"area","k":"rec","l":"ملاحظات","h":2},{"t":"sign","l":[["السكرتير","by"],["مدير المدرسة","@principal"]]}]},"disp_pc":{"g":"fac","ic":"🗑️","title":"محضر إتلاف أجهزة حاسوب","roles":["principal","secretary","lab_it"],"allow":["secretary","lab_it"],"scope":"all","key":"no","el":[{"t":"info","f":[{"k":"no","l":"رقم المحضر","t":"text"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"book","l":"كتاب الموافقة رقم","t":"text"},{"k":"bd","l":"تاريخه","t":"text"}]},{"t":"rows","k":"com","l":"لجنة الإتلاف","c":[{"k":"n","l":"الاسم","w":3,"t":"staff"},{"k":"r","l":"الصفة في اللجنة","w":2},{"k":"s","l":"التوقيع","w":2,"t":"blank"}],"n":4},{"t":"rows","k":"it","l":"الأجهزة والملحقات","c":[{"k":"t","l":"الجهاز","w":3},{"k":"s","l":"الرقم التسلسلي","w":2.2},{"k":"q","l":"العدد","w":0.9},{"k":"y","l":"سنة التوريد","w":1.1},{"k":"w","l":"سبب الإتلاف","w":3}],"n":14},{"t":"area","k":"how","l":"إجراء الإتلاف أو التسليم والجهة المستلمة","h":3},{"t":"info","f":[{"k":"wipe","l":"حُذفت بيانات الأقراص قبل الإتلاف","t":"sel","o":["نعم","لا توجد أقراص","لا"]}]},{"t":"sign","l":[["قيّم مختبر الحاسوب",""],["السكرتير",""],["مدير المدرسة","@principal"]]}]},"disp_chem":{"g":"fac","ic":"☣️","title":"محضر إتلاف مواد كيميائية","roles":["principal","lab_sci"],"allow":["lab_sci"],"scope":"all","key":"no","note":"لا تُتلف المواد الكيميائية في المدرسة ولا تُسكب في الصرف. يُنسَّق مع المديرية ووزارة البيئة، ويُوثَّق هنا التسليم.","el":[{"t":"info","f":[{"k":"no","l":"رقم المحضر","t":"text"},{"k":"day","l":"اليوم","t":"text","au":"day"},{"k":"date","l":"التاريخ","t":"date","au":"today"},{"k":"book","l":"كتاب الموافقة رقم","t":"text"},{"k":"bd","l":"تاريخه","t":"text"}]},{"t":"rows","k":"com","l":"لجنة الإتلاف","c":[{"k":"n","l":"الاسم","w":3,"t":"staff"},{"k":"r","l":"الصفة في اللجنة","w":2},{"k":"s","l":"التوقيع","w":2,"t":"blank"}],"n":4},{"t":"rows","k":"it","l":"المواد","c":[{"k":"t","l":"اسم المادة","w":3},{"k":"f","l":"الصيغة","w":1.2},{"k":"q","l":"الكمية","w":1.1},{"k":"e","l":"انتهاء الصلاحية","w":1.4},{"k":"h","l":"الخطورة","w":1.4},{"k":"w","l":"السبب","w":2.4}],"n":14},{"t":"area","k":"how","l":"الجهة التي تسلّمت المواد وطريقة النقل والتخلص الآمن","h":3},{"t":"area","k":"safe","l":"إجراءات السلامة المتبعة","h":2},{"t":"sign","l":[["قيّم مختبر العلوم",""],["مندوب المديرية",""],["مدير المدرسة","@principal"]]}]},"kg_skills":{"g":"kg","ic":"🔤","title":"متابعة مهارات القراءة والحساب (1–3)","low":true,"roles":["principal","assistant","teacher","homeroom"],"allow":["assistant","teacher","homeroom"],"flow":"own","key":"per","el":[{"t":"info","f":[{"k":"student","l":"اسم الطالب","t":"student","ref":1},{"k":"section","l":"الصف والشعبة","t":"section","sf":"section"},{"k":"by","l":"المعلم","t":"staff","self":1},{"k":"per","l":"فترة التقويم","t":"sel","o":["الأولى","الثانية","الثالثة","الرابعة"]},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"date","l":"التاريخ","t":"date","au":"today"}]},{"t":"rate","k":"sk","l":"المهارة","opts":["متقن","في طور التعلم","يحتاج إلى دعم"],"items":[["القراءة","يميز أصوات الحروف وأشكالها."],["القراءة","يقرأ المقاطع والكلمات قراءة صحيحة."],["القراءة","يقرأ جملة قصيرة بطلاقة مناسبة لصفه."],["القراءة","يفهم ما يقرأ ويجيب عن أسئلة مباشرة."],["الكتابة","يكتب الحروف في مواضعها المختلفة."],["الكتابة","يكتب كلمات وجملاً قصيرة تُملى عليه."],["الحساب","يعدّ ويقرأ الأعداد ضمن مستوى صفه."],["الحساب","يقارن الأعداد ويرتبها."],["الحساب","يجمع ويطرح ضمن مستوى صفه."],["الحساب","يحل مسألة لفظية بسيطة."],["التعلم","يشارك في النشاط ويكمل المهمة."]]},{"t":"area","k":"plan","l":"الدعم المطلوب في المدرسة والبيت","h":3},{"t":"sign","l":[["المعلم","by"],["ولي الأمر",""],["مدير المدرسة","@principal"]]}]},"kg_child":{"g":"kg","ic":"🧸","title":"تقرير تطور طفل الروضة","low":true,"roles":["principal","assistant","teacher","homeroom"],"allow":["assistant","teacher","homeroom"],"flow":"own","key":"per","el":[{"t":"info","f":[{"k":"student","l":"اسم الطالب","t":"student","ref":1},{"k":"section","l":"الصف والشعبة","t":"section","sf":"section"},{"k":"birth","l":"تاريخ الولادة","t":"text","sf":"birth"},{"k":"by","l":"المعلمة","t":"staff","self":1},{"k":"per","l":"الفترة","t":"text","o":["الفصل الأول","الفصل الثاني"]},{"k":"date","l":"التاريخ","t":"date","au":"today"}]},{"t":"rate","k":"dv","l":"المجال","opts":["متقن","في طور التعلم","يحتاج إلى دعم"],"items":[["اللغة","يعبّر عن حاجاته بجمل مفهومة."],["اللغة","يستمع إلى قصة ويجيب عن أسئلة عنها."],["اللغة","يتعرف إلى اسمه وبعض الحروف."],["المعرفة","يعدّ أشياء محسوسة ويطابق العدد."],["المعرفة","يميز الأشكال والألوان والأحجام."],["الحركة","يمسك القلم والمقص بطريقة سليمة."],["الحركة","يشارك في الألعاب الحركية بتوازن."],["الاجتماعي والانفعالي","يلعب مع زملائه ويشاركهم الأدوات."],["الاجتماعي والانفعالي","يلتزم بقواعد الصف."],["الاستقلالية","يعتني بنظافته وأدواته."]]},{"t":"area","k":"rec","l":"ملاحظات المعلمة وتوصياتها لولي الأمر","h":3},{"t":"sign","l":[["المعلمة","by"],["ولي الأمر",""],["مدير المدرسة","@principal"]]}]},"kg_diag":{"g":"kg","ic":"🔎","title":"نتائج الاختبار التشخيصي (1–3)","low":true,"roles":["principal","assistant","teacher","homeroom"],"allow":["assistant","teacher","homeroom"],"flow":"own","key":"tool","el":[{"t":"info","f":[{"k":"staff","l":"اسم المعلم","t":"staff","ref":1,"self":1},{"k":"section","l":"الصف والشعبة","t":"section"},{"k":"tool","l":"الاختبار","t":"text","o":["تشخيصي بداية الفصل","مهارات القراءة والحساب نهاية الثالث"]},{"k":"sem","l":"الفصل الدراسي","t":"sel","o":["الفصل الأول","الفصل الثاني"],"au":"sem"},{"k":"date","l":"التاريخ","t":"date","au":"today"}]},{"t":"rows","k":"st","l":"النتائج","c":[{"k":"n","l":"اسم الطالب","w":3,"t":"student"},{"k":"r","l":"القراءة","w":1},{"k":"m","l":"الحساب","w":1},{"k":"l","l":"المستوى","w":1.3},{"k":"p","l":"الإجراء","w":3}],"n":25,"fill":"all"},{"t":"area","k":"rec","l":"الخطة العامة للشعبة","h":2},{"t":"sign","l":[["المعلم","staff"],["مدير المدرسة","@principal"]]}]}}};</script>
 <script>
 const SB_URL = "https://liseoqoeiunpjctpucpi.supabase.co".replace(/\/+$/, "");
 const SB_KEY = "sb_publishable_vm4CFBsTg3PN5Exg_OaIcw_w-II1FpR";
@@ -607,8 +998,8 @@ function efAsk(msg,yes,no){return new Promise(res=>{
 function hasDirty(){return G.rows.some(r=>r.dirty);}
 async function logout(force){
   if(!force&&hasDirty()&&!(await efAsk("لديك علامات غير محفوظة. هل تريد الخروج دون حفظ؟")))return;
-  stopMic();SESS={ident:"",pin:"",data:null,tab:""};EXD=null;BELLS=null;G={assign:null,rows:[],sem:""};HR_PICK.clear();
-  hideEl("appSec");hideEl("btnLogout");hideEl("btnChangePin");showEl("authSec");resetAuth();
+  stopMic();SESS={ident:"",pin:"",data:null,tab:""};EXD=null;BELLS=null;FMS=null;FM_K="";G={assign:null,rows:[],sem:""};HR_PICK.clear();
+  hideEl("appSec");hideEl("btnLogout");hideEl("btnChangePin");hideEl("btnPhone");hideEl("btnBell");BELL=[];$("lgBody").innerHTML="";$("lgAll").value="";ST_C={};FMS=null;FM_G="";FM_K="";$("fmNav").innerHTML="";$("fmBody").innerHTML="";showEl("authSec");resetAuth();
 }
 function bumpIdle(){clearTimeout(IDLE_T);if(!SESS.pin)return;IDLE_T=setTimeout(()=>{logout(true);showMsg("authMsg","🔒 تم تسجيل الخروج تلقائياً بعد 20 دقيقة من عدم النشاط.","info");},20*60*1000);}
 ["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,bumpIdle,{passive:true}));
@@ -624,10 +1015,44 @@ async function changePin(){
   catch(e){showMsg("pinModalMsg","❌ "+e.message,"err");}
 }
 
+/* ---------------- v107: سجل الطباعة والحركات ---------------- */
+function opLog(kind,page,title,target,form,key){if(window.__EDUFLOW_PREVIEW_PAYLOAD__||!SESS.pin)return Promise.resolve();return rpc("teacher_portal_log",{p_identifier:SESS.ident,p_pin:SESS.pin,p_kind:kind,p_page:page||"",p_title:title||"",p_target:target||"",p_form:form||"",p_key:key||""}).catch(()=>{});}
+function pagePrint(){const ab=$("tb_"+SESS.tab),l=ab?ab.textContent.replace(/^[^\u0600-\u06FF\w]+/,""):"صفحة",a=SESS.tab==="grades"&&G.assign?G.assign.section_name+" — "+G.assign.subject_name:SESS.tab==="hr"&&$("hrSecSel").selectedOptions[0]?$("hrSecSel").selectedOptions[0].textContent:"";opLog("print",l,l,a);window.print();}
+const OPS_K={print:"🖨️ طباعة",pdf:"⬇️ تنزيل PDF",word:"📝 Word",excel:"📊 Excel",file:"⬇️ تنزيل",image:"🖼️ صورة",save:"💾 حفظ",edit:"✏️ تعديل",delete:"🗑️ حذف",approve:"✅ قرار",send:"📨 إرسال",pull:"🔄 سحب",ai:"🤖 ذكاء اصطناعي"};
+async function loadLog(first){
+  const bx=$("lgBody");if(window.__EDUFLOW_PREVIEW_PAYLOAD__||!SESS.pin){bx.innerHTML='<div class="msg msg-info">معاينة: يظهر هنا ما طبعه المعلم وحفظه، بتاريخه.</div>';return;}
+  if(first&&bx.innerHTML&&$("lgFrom").value)return;
+  const td=(SESS.data&&SESS.data.today)||new Date().toISOString().slice(0,10);if(!$("lgTo").value)$("lgTo").value=td;if(!$("lgFrom").value)$("lgFrom").value=new Date(Date.parse(td)-30*864e5).toISOString().slice(0,10);
+  const al=$("lgAll").value==="1";bx.innerHTML='<div class="muted">⏳ جاري التحميل...</div>';
+  try{const r=await rpc("teacher_portal_my_log",{p_identifier:SESS.ident,p_pin:SESS.pin,p_all:al,p_from:$("lgFrom").value,p_to:$("lgTo").value,p_kind:$("lgKind").value,p_q:$("lgQ").value.trim()});
+    if(!r||!r.ok)throw new Error((r&&r.message)||"تعذّر التحميل");setVis("lgAllBox",r.can_all);const R=r.rows||[];
+    bx.innerHTML=R.length?`<div class="muted" style="font-weight:800;margin:6px 0;">عدد الحركات: ${R.length}${R.length>=300?" (أحدث 300، فضيّق الفترة)":""}</div><div class="tbl-wrap"><table><thead><tr><th>التاريخ والوقت</th>${al?"<th>من قام بها</th>":""}<th>العملية</th><th>المستند</th><th>يخص</th><th>التفاصيل</th></tr></thead><tbody>`+
+      R.map(x=>`<tr><td dir="ltr" style="white-space:nowrap;">${esc(x.at).replace(" ","<br>")}</td>${al?`<td><b>${esc(x.who)}</b></td>`:""}<td>${OPS_K[x.kind]||esc(x.kind)}${x.ok===false?" ❌":""}</td><td><b>${esc(x.title||x.page)}</b></td><td>${esc(x.target)}</td><td>${esc(x.detail)}</td></tr>`).join("")+"</tbody></table></div>":'<div class="msg msg-info">ℹ️ لا توجد حركات في هذه الفترة.</div>';
+  }catch(e){bx.innerHTML='<div class="msg msg-err">❌ '+esc(e.message)+"</div>";}
+}
+/* آخر طباعة: تظهر بجانب زر الطباعة ولا تمنع الطباعة من جديد */
+async function lastPrints(keys){const K=[...new Set(keys.filter(Boolean))],o={};if(!K.length||!SESS.pin)return o;
+  try{for(let i=0;i<K.length&&i<300;i+=60){const r=await rpc("teacher_portal_last_print",{p_identifier:SESS.ident,p_pin:SESS.pin,p_keys:K.slice(i,i+60)});if(r&&r.ok)Object.assign(o,r.last||{});}}catch(e){}return o;}
+const lpTxt=x=>`🕘 ${x.at}${x.by?" — "+esc(x.by):""}${x.n>1?` (${x.n} مرات)`:""}`;
+const fmKey=(f,s,b)=>`${f}|${s}|${String(b||"").trim().split(/\s+/).join(" ")}`;
+/* ---------------- v107: جرس الإشعارات ---------------- */
+let BELL=[];
+const bellSeen=()=>{try{return JSON.parse(localStorage.getItem("ef_tp_bell_"+SESS.ident)||"[]");}catch(e){return [];}};
+async function loadBell(){
+  if(window.__EDUFLOW_PREVIEW_PAYLOAD__||!SESS.pin)return;
+  try{const r=await rpc("teacher_portal_alerts",{p_identifier:SESS.ident,p_pin:SESS.pin});if(!r||!r.ok)return;BELL=r.rows||[];showEl("btnBell");const sn=new Set(bellSeen()),n=BELL.filter(x=>x.id[0]==="p"||!sn.has(x.id)).length;$("bellN").textContent=n?n:"";$("btnBell").classList.toggle("btn-ok",n>0);$("btnBell").classList.toggle("btn-sec",!n);}catch(e){}
+}
+function openBell(){
+  const sn=new Set(bellSeen());$("bellBody").innerHTML=BELL.length?BELL.map((x,i)=>`<div style="border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;margin:7px 0;font-weight:${sn.has(x.id)?600:900};"><div class="muted" dir="ltr" style="font-size:13px;text-align:right;">${esc(x.d)}</div>${esc(x.t)}${x.f?` <button type="button" class="btn btn-sec btn-sm" onclick="bellGo(${i})">📂 فتح</button>`:""}</div>`).join(""):'<div class="msg msg-info">ℹ️ لا توجد إشعارات.</div>';
+  showEl("bellBg");try{localStorage.setItem("ef_tp_bell_"+SESS.ident,JSON.stringify(BELL.map(x=>x.id).slice(0,200)));}catch(e){}
+  $("bellN").textContent=BELL.filter(x=>x.id[0]==="p").length||"";
+}
+async function bellGo(i){const f=BELL[i].f;hideEl("bellBg");if(!$("tb_forms"))return;await switchTab("forms");if(!FMS)await loadForms();if(!FMS||!fmList().includes(f))return;FM_G=fmGrp(f);FM_K=f;await loadForms(true);if($("fdBox"))fdList();}
+
 /* ---------------- الدخول للتطبيق ---------------- */
 function enterApp(p){
   SESS.data=p;LAST_SYNC=Date.now();const u=p.ui_controls||{},stf=p.staff||{},sch=p.school||{};
-  hideEl("authSec");showEl("appSec");showEl("btnLogout");setVis("btnChangePin",u.allow_change_pin!==false);bumpIdle();
+  hideEl("authSec");showEl("appSec");showEl("btnLogout");setVis("btnChangePin",u.allow_change_pin!==false);setVis("btnPhone",u.allow_edit_phone!==false);bumpIdle();
   if(sch.school_name)$("hdrSchool").textContent=sch.school_name;
   if(sch.directorate)$("hdrDir").textContent=sch.directorate+" — بوابة المعلم الإلكترونية";
   if(p.announcement)showMsg("annBox","📢 "+p.announcement,"warn");else hideEl("annBox");
@@ -647,9 +1072,13 @@ function enterApp(p){
   if(u.allow_home_dashboard!==false)tabs.push(["home","🏠 الرئيسية"]);
   if(u.allow_view_timetable!==false)tabs.push(["tt","📅 جدولي"]);
   if(u.show_bell_times!==false)tabs.push(["bells","⏰ المواقيت"]);  // v98
+  if(u.show_calendar!==false)tabs.push(["cal","📅 التقويم والعطل"]);  // v102
   if(u.allow_view_duty!==false)tabs.push(["duty","🛡️ مناوباتي"]);
   if(u.show_exams!==false)tabs.push(["exams","📝 الامتحانات"]);
   if(u.allow_grades_entry!==false&&(p.assignments||[]).length)tabs.push(["grades","📝 رصد العلامات"]);
+  if(u.show_results_analysis!==false&&(p.assignments||[]).length)tabs.push(["anal","📈 تحليل النتائج"]);  // v102
+  if(u.show_forms!==false)tabs.push(["forms","🗂️ نماذجي"]);  // v105
+  tabs.push(["log","📜 سجلي"]);  // v107
   if(u.allow_homeroom_absence!==false&&hrs.length)tabs.push(["hr","📋 غياب شعبتي"]);
   if(u.show_hr_profile&&p.hr_profile)tabs.push(["hrp","🗂️ ملفي الوظيفي"]);
   if(u.allow_ajyal_section)tabs.push(["aj","🔗 أجيال"]);
@@ -670,33 +1099,273 @@ function enterApp(p){
   if(!SESS.tab||!tabs.some(t=>t[0]===SESS.tab))SESS.tab=tabs[0][0];
   switchTab(SESS.tab,true);
   if(u.show_exams!==false&&!window.__EDUFLOW_PREVIEW_PAYLOAD__&&SESS.pin){EXD=null;rpc("teacher_portal_my_exams",{p_identifier:SESS.ident,p_pin:SESS.pin}).then(r=>{if(r&&r.ok){EXD=r;if(r.hidden){const tb=$("tb_exams");if(tb)tb.remove();}else if(SESS.tab==="exams")renderExams();renderHome();}}).catch(()=>{});}
+  clearTimeout(window.__bellT);window.__bellT=setTimeout(loadBell,1500);
   renderHome();renderTimetable();renderDuty();buildGrades(false);renderHrStudents();renderHrProfile();renderVoiceCols();
   if(!window.__EDUFLOW_PREVIEW_PAYLOAD__){rpc("portal_school_phase",{}).then(r=>{if(r&&r.ok){PHASE=r;renderHome();renderDuty();}}).catch(()=>{});}
 }
 async function switchTab(k,silent){
   if(!silent&&SESS.tab==="grades"&&k!=="grades"&&hasDirty()&&!(await efAsk("لديك علامات غير محفوظة. هل تريد ترك الصفحة؟")))return;
   SESS.tab=k;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));const ab=$("tb_"+k);if(ab)ab.classList.add("active");
-  const map={home:"panelHome",tt:"panelTt",bells:"panelBells",duty:"panelDuty",exams:"panelExams",grades:"panelGrades",hr:"panelHrAbs",hrp:"panelHrProfile",aj:"panelAjyal"};
+  const map={home:"panelHome",tt:"panelTt",bells:"panelBells",cal:"panelCal",duty:"panelDuty",exams:"panelExams",grades:"panelGrades",anal:"panelAnal",forms:"panelForms",log:"panelLog",hr:"panelHrAbs",hrp:"panelHrProfile",aj:"panelAjyal"};
   Object.values(map).forEach(hideEl);showEl(map[k]);
   if(k==="exams")loadExams(false);
   if(k==="bells")loadBells();
+  if(k==="cal")loadCal();
+  if(k==="anal")renderAnal();
+  if(k==="forms")loadForms();
+  if(k==="log")loadLog(true);
   if(k!=="grades")stopMic();
 }
+/* v106: نماذجي — المجموعات والنماذج نفسها التي في البرنامج (محرك واحد: EFForms، وتعريف واحد: EF_SCHEMA). لا يُحمَّل شيء حتى يُفتح القسم. */
+let FMS=null,FM_G="",FM_K="",FD=null,FR=null,FM_N="";
+const FM_T={marks_official:["📘 دفتر العلامات المدرسي","A3"],marks_side:["📗 سجل العلامات الجانبي","A4"],eval_science:["🔬 سجل تقويم الأداء للعلوم","A4"],attendance:["📋 دفتر الحضور والغياب",""]};
+const FM_S=()=>(window.EF_SCHEMA||{}).forms||{},FM_ST={draft:"✏️ مسودة",saved:"💾 محفوظ",pending:"⏳ بانتظار القرار",approved:"✅ معتمد",rejected:"❌ غير موافق"};
+const fmTitle=k=>FM_T[k]?FM_T[k][0]:(FM_S()[k]||{}).ic+" "+(FM_S()[k]||{}).title,fmGrp=k=>FM_T[k]?"reg":(FM_S()[k]||{}).g;
+const fmBtn=(on,l,f)=>`<button type="button" class="btn ${on?"btn-ok":"btn-sec"}" onclick="${f}">${l}</button>`;
+async function loadForms(force){
+  if(!force&&FMS)return;  // التحديث الدوري لا يمسح ما يكتبه المستخدم
+  if(window.__EDUFLOW_PREVIEW_PAYLOAD__||!SESS.pin){$("fmBody").innerHTML='<div class="msg msg-info">معاينة: تظهر هنا سجلات المعلم ومربي الصف وطلبات الإجازة، وكل النماذج للمدير والمساعد.</div>';return;}
+  if(!FMS){$("fmBody").innerHTML='<div class="muted">⏳ جاري التحميل...</div>';
+    try{FMS=await rpc("teacher_portal_forms",{p_identifier:SESS.ident,p_pin:SESS.pin});if(!FMS||!FMS.ok)throw new Error((FMS&&FMS.message)||"تعذّر التحميل");}catch(e){FMS=null;$("fmBody").innerHTML='<div class="msg msg-err">❌ '+esc(e.message)+'</div>';return;}}
+  const L=fmList(),G0=((window.EF_SCHEMA||{}).groups||[["reg","📒 السجلات"]]).filter(g=>L.some(k=>fmGrp(k)===g[0]));
+  if(!G0.some(g=>g[0]===FM_G)){FM_G="";FM_K="";}if(FM_K&&(!L.includes(FM_K)||fmGrp(FM_K)!==FM_G))FM_K="";
+  $("fmNav").innerHTML=G0.map(g=>fmBtn(g[0]===FM_G,g[1],`FM_G='${g[0]}';FM_K='';loadForms(true)`)).join("")+(FM_G?'<div style="flex-basis:100%;height:0;"></div>'+L.filter(k=>fmGrp(k)===FM_G).map(k=>fmBtn(k===FM_K,fmTitle(k),`pickForm('${k}')`)).join(""):"");
+  hideEl("fmMsg");
+  if(!L.length)$("fmBody").innerHTML='<div class="msg msg-info">ℹ️ لا توجد نماذج متاحة لحسابك.</div>';
+  else if(!FM_K)$("fmBody").innerHTML='<div class="msg msg-info">'+(FM_G?"اختر النموذج.":"اختر المجموعة.")+"</div>";
+  else if(FM_T[FM_K]){$("fmBody").innerHTML=fmOpts()+'<div id="fmHint"></div>';fmSubj();fmMon();fmHint();}
+  else if(FM_K==="cert_month")ctHome();
+  else if(FM_K==="achieve")acHome();
+  else fdHome();
+}
+function fmList(){return [...(FMS.forms||[]),...(FMS.ro||[]).filter(k=>!(FMS.forms||[]).includes(k))].filter(k=>FM_T[k]||FM_S()[k]);}
+function pickForm(k){FM_K=k;loadForms(true);}
+function fmPool(){
+  if(FM_K==="attendance")return FMS.attendance||[];
+  const L=FMS.marks||[];return FM_K==="eval_science"?L.filter(x=>/علوم|فيزيا|كيميا|احيا|ارض|بيئه/.test(normAr(x.subject))):L;
+}
+function fmOpts(){
+  const P=fmPool(),mk=FM_K!=="attendance";if(!P.length)return '<div class="msg msg-info">ℹ️ لا توجد شعب مرتبطة بك لهذا السجل.</div>';
+  const S=[...new Map(P.map(x=>[x.sec,x.name])).entries()],o=S.map(([i,n])=>`<option value="${i}">${esc(n)}</option>`).join("");
+  const sem=/ثان/.test(String(((SESS.data||{}).school||{}).semester||"")),sel=(id,l,h,ch)=>`<div><label for="${id}">${l}</label><select id="${id}" onchange="${ch||""};fmHint()">${h}</select></div>`;
+  const src=FMS.src||"ajyal";
+  return '<div class="grid-3 no-print">'+sel("fmSec","الشعبة:",(FMS.wide?"":'<option value="">الكل</option>')+o,"fmSubj()")+
+    (mk?sel("fmSub","المبحث:","")+(FM_K==="marks_official"?"":sel("fmSem","الفصل:",`<option value="1">الفصل الأول</option><option value="2"${sem?" selected":""}>الفصل الثاني</option>`))
+       :sel("fmASem","الفصل:",'<option value="">الكل</option><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option>',"fmMon()")+sel("fmMon","الشهر:","")+
+        sel("fmSrc","الغياب المطلوب:",[["ajyal","غياب أجيال"],["school","الغياب المدرسي"],["all","الغياب كاملاً"]].map(x=>`<option value="${x[0]}"${x[0]===src?" selected":""}>${x[1]}</option>`).join(""))+
+        sel("fmSize","النسخة:",'<option value="A3">الدفتر الرسمي (A3)</option><option value="A4">نسخة جانبية (A4)</option>'))+
+    '</div><div class="toolbar no-print"><label style="display:flex;align-items:center;gap:8px;font-weight:800;"><input type="checkbox" id="fmBlank" style="width:22px;height:22px;min-height:0;margin:0;">فارغ للتعبئة باليد</label>'+
+    '<button type="button" class="btn btn-ok" id="fmGo" onclick="fmMake(1)">🖨️ طباعة</button><button type="button" class="btn btn-sec" onclick="fmMake(0)">👁️ معاينة</button><button type="button" class="btn btn-sec" onclick="fmMake(2)">⬇️ تنزيل PDF</button><button type="button" class="btn btn-sec" onclick="pickForm(\'\')">❌ إلغاء</button></div>'+(mk?"":'<div class="msg msg-info">«م» غائب بعذر، «غ» غائب بدون عذر، والمظلل يوم لا دوام فيه. الدفتر الرسمي (A3) والنسخة الجانبية (A4) يُطبعان دون ذكر المصدر.</div>');
+}
+function fmSubj(){const s=$("fmSub");if(!s)return;const v=$("fmSec").value,L=[...new Set(fmPool().filter(x=>!v||String(x.sec)===v).map(x=>x.subject))];s.innerHTML='<option value="">الكل</option>'+L.map(x=>`<option>${esc(x)}</option>`).join("");}
+function fmMon(){const s=$("fmMon");if(!s)return;const q=$("fmASem").value,C=(FMS.months||[]).length?FMS.months:[8,9,10,11,12,1,2,3,4,5,6].map(m=>[0,m,m>=8||m===1?1:2]);
+  s.innerHTML='<option value="">الكل</option>'+C.filter(x=>!q||String(x[2])===q).map(x=>`<option value="${x[1]}">${EFForms.months[x[1]-1]}</option>`).join("");}
+function fmHint(){clearTimeout(window.__fmH);window.__fmH=setTimeout(async()=>{const b=$("fmHint");if(!b||!$("fmSec"))return;const f=FM_K,v=$("fmSec").value,sb=$("fmSub")?$("fmSub").value:"",K=fmPool().filter(x=>(!v||String(x.sec)===v)&&(!sb||x.subject===sb)).map(x=>fmKey(f,x.sec,x.subject));
+  const L=await lastPrints(K),n=Object.keys(L).length;if($("fmHint")===b)b.innerHTML=n?`<div class="msg msg-info">${K.length===1?"طُبع سابقاً: "+lpTxt(L[K[0]]):`طُبع سابقاً ${n} من ${K.length}. التفصيل في «سجلي».`} يمكنك الطباعة من جديد.</div>`:"";},500);}
+/* how: 1 طباعة، 0 معاينة، 2 ملف PDF */
+async function fmOut(how,box,make,log){
+  let w=null;FM_N="";if(how!==2){w=window.open("","_blank");  // تُفتح مع الضغطة نفسها حتى لا يمنعها المتصفح
+    if(!w){showMsg(box,"اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.","err");return;}
+    w.document.write('<p dir="rtl" style="font:700 20px Arial;text-align:center;margin-top:20vh">⏳ جارٍ التجهيز...</p>');}
+  try{const h=await make();
+    if(how===2){await EFForms.save(h,EFForms.nameOf(h),(i,n)=>showMsg(box,`⏳ صفحة ${i} من ${n}`,"info"));showMsg(box,"✅ نُزّل ملف PDF على جهازك. "+FM_N,"ok");}
+    else{w.document.open();w.document.write(h);w.document.close();w.focus();if(how)setTimeout(()=>w.print(),700);showMsg(box,"✅ جُهِّز النموذج. "+FM_N,"ok");}
+    if(how&&log){for(const x of log.slice(0,40))await opLog(how===2?"pdf":"print","نماذجي",x[0],x[1],FM_K,x[2]);}
+  }catch(e){try{if(w)w.close();}catch(x){}showMsg(box,"❌ لم يُجهَّز النموذج: "+e.message,"err");}
+}
+function fmMake(how){
+  const f=FM_K,v=$("fmSec").value,sb=$("fmSub")?$("fmSub").value:"",L=fmPool().filter(x=>(!v||String(x.sec)===v)&&(!sb||x.subject===sb));if(!L.length)return;
+  const o={blank:$("fmBlank").checked,cover:f==="marks_official"};if($("fmSem"))o.sem=$("fmSem").value;
+  if(f==="attendance"){o.src=$("fmSrc").value;o.size=$("fmSize").value;if($("fmMon").value)o.months=[+$("fmMon").value];else if($("fmASem").value)o.sem=$("fmASem").value;}
+  return fmOut(how,"fmMsg",async()=>{const D={sheets:[],hol:[],months:[],school:{}};
+    for(let i=0;i<L.length;i++){showMsg("fmMsg",`⏳ ${i+1} من ${L.length}: ${L[i].name}${L[i].subject?" — "+L[i].subject:""}`,"info");
+      const r=await rpc("teacher_portal_form_data",{p_identifier:SESS.ident,p_pin:SESS.pin,p_form:f,p_section_id:L[i].sec,p_subject:L[i].subject||""});
+      if(!r||!r.ok)throw new Error((r&&r.message)||"تعذّر جلب البيانات");D.sheets.push(r.sheet);D.hol=r.hol||[];D.months=r.months||[];D.school=r.school||{};}
+    const h=EFForms.build(f,D,o);if(D.count&&!o.blank)FM_N=`${EFForms.src[o.src]}: ${D.count[0]+D.count[1]} يوماً (بعذر ${D.count[0]}، بدون عذر ${D.count[1]}).`;return h;},
+    L.map(x=>[FM_T[f][0].replace(/^\S+\s/,"")+(o.blank?" (فارغ)":""),[x.name,x.subject,o.months?EFForms.months[o.months[0]-1]:""].filter(Boolean).join(" — "),o.blank?"":fmKey(f,x.sec,x.subject)])).then(()=>fmHint());
+}
+/* ---------------- النماذج التي تُعبّأ وتُحفظ: محاضر، زيارات، تقييم، إجازات ---------------- */
+const fdDef=()=>FM_S()[FM_K]||{},fdLeave=()=>fdDef().flow==="request",fdDec=()=>(FMS.dec||[]).includes(FM_K),isInf=e=>e.t==="info"||e.t==="kv";
+const fdSchool=()=>Object.assign({ministry_name:"وزارة التربية والتعليم وتنمية الموارد البشرية"},FMS.school||{});
+function fdHome(){
+  const can=(FMS.forms||[]).includes(FM_K);FD=null;FR=null;
+  const d=fdDef(),nt=(d.secret?'<div class="msg msg-warn">🔐 نموذج سري: لا يراه إلا المرشد الذي أعدّه ومدير المدرسة.</div>':"")+(d.note?`<div class="msg msg-info">📜 ${esc(d.note)}</div>`:"");
+  $("fmBody").innerHTML=nt+'<div class="toolbar no-print">'+(can?fmBtn(0,"➕ نموذج جديد","fdEdit(null)"):"")+fmBtn(0,"🗄️ المحفوظ","fdList()")+(can?fmBtn(0,"🖨️ فارغ","fdPrint(1,true)")+fmBtn(0,"⬇️ PDF فارغ","fdPrint(2,true)"):"")+fmBtn(0,"❌ إغلاق","pickForm('')")+'</div><div id="fdBox"></div>';
+  if(!can)fdList();
+}
+function fdPrint(how,blank,rec){const d=fdDef(),r=blank?{}:rec||Object.assign({},FD||{},{payload:fdRead()}),o=blank?{blank:true}:{key:!!($("fdKey")&&$("fdKey").checked)};
+  return fmOut(how,"fmMsg",async()=>{if(d.per==="student"&&!blank&&(r.payload||{}).section){const q=await stuOf(r.payload.section);r.students=q.map(x=>({name:x.name}));}return EFForms.form(d,r,fdSchool(),o);},
+    [[d.title+(blank?" (فارغ)":""),blank?"":r.title||EFForms.titleOf(d,r.payload||{}),!blank&&r.id?"rec|"+r.id:""]]);}
+/* طلبة الشعبة (مرة واحدة لكل شعبة) */
+let ST_C={},ST_M={};
+async function stuOf(sec){if(!sec)return [];if(ST_C[sec])return ST_C[sec];const r=await rpc("teacher_portal_students",{p_identifier:SESS.ident,p_pin:SESS.pin,p_section:sec,p_q:""});const L=(r&&r.rows)||[];L.forEach(x=>ST_M[x.name]=x);if(L.length)ST_C[sec]=L;return L;}
+const dlStu=L=>{const d=$("dlStu");if(d)d.innerHTML=L.map(x=>`<option value="${esc(x.name)}">${esc(x.section)}</option>`).join("");};
+function fdStuQ(el){clearTimeout(window.__stQ);const q=el.value.trim();if(ST_M[q]){fdStuSet(q);return;}if(q.length<2)return;window.__stQ=setTimeout(async()=>{try{const r=await rpc("teacher_portal_students",{p_identifier:SESS.ident,p_pin:SESS.pin,p_section:"",p_q:q});const L=(r&&r.rows)||[];L.forEach(x=>ST_M[x.name]=x);dlStu(L);if(ST_M[el.value.trim()])fdStuSet(el.value.trim());}catch(e){}},350);}
+function fdStuSet(nm){const x=ST_M[nm];if(!x)return;FD.student_id=x.id;fdDef().el.forEach((e,j)=>{if(isInf(e))e.f.forEach(f=>{if(f.sf&&$(`fd_${j}_${f.k}`))$(`fd_${j}_${f.k}`).value=x[f.sf]||"";});});}
+async function fdSec(v){if((fdDef().el||[]).some(e=>e.t==="rows"&&e.c.some(c=>c.t==="student"))){try{dlStu(await stuOf(v));}catch(e){}}}
+async function fdFillStu(i,weak){
+  const P=fdRead(),e=fdDef().el[i];if(!P.section){showMsg("fmMsg","اختر الشعبة أولاً.","warn");return;}
+  let L=[];if(weak){const A=((SESS.data||{}).assignments||[]).filter(a=>a.section_name===P.section&&(!P.subject||normAr(a.subject_name)===normAr(P.subject)));
+      if(!A.length){showMsg("fmMsg","هذه الشعبة أو المبحث ليس ضمن إسنادك، فاكتب الأسماء.","warn");return;}
+      L=anRows(A[0],P.sem||"").rows.filter(x=>x.v<50).reverse().map(x=>({n:x.name,m:x.v+"%",b:x.v+"%"}));}
+  else L=(await stuOf(P.section)).map(x=>({n:x.name}));
+  if(!L.length){showMsg("fmMsg",weak?"لا يوجد طلبة دون 50% في العلامات المرصودة.":"لا يوجد طلبة في الشعبة.","info");return;}
+  hideEl("fmMsg");$("fd_"+i).innerHTML="";L.forEach(r=>fdRow(i,r));}
+/* مساعد المعلم: مسودة خطة أو امتحان، لا تُحفظ حتى يراجعها المعلم ويحفظها */
+const AI_SKIP=["staff","section","subject","sem","year","date","day","from","to","by","time","total","min","job"];
+function aiShape(d){const o={};(d.el||[]).forEach(e=>{if(isInf(e))e.f.forEach(f=>{if(!AI_SKIP.includes(f.k)&&(f.t==="text"||f.t==="num"))o[f.k]=f.l;});else if(e.t==="area"&&!["res","r1","r2","home"].includes(e.k))o[e.k]=e.l;else if(e.t==="rows"&&e.k!=="stu"&&e.k!=="fol"){const r={};e.c.forEach(c=>{if(c.t!=="blank")r[c.k]=c.l;});o[e.k]=[r];}});return o;}
+async function fdAi(){
+  const d=fdDef(),P=fdRead(),fl=$("aiFile").files[0],ctx={};if(!P.subject&&!P.lesson&&!$("aiWant").value.trim()){showMsg("fmMsg","املأ المبحث والعنوان أولاً، أو اكتب المطلوب.","warn");return;}
+  (d.el||[]).forEach(e=>{if(isInf(e))e.f.forEach(f=>{if(!["staff","student","date"].includes(f.t)&&!["by","job","min"].includes(f.k)&&P[f.k])ctx[f.l]=P[f.k];});});
+  const b=$("aiGo");b.disabled=true;showMsg("fmMsg","⏳ المساعد يكتب المسودة (قد يستغرق دقيقة)...","info");
+  try{const pl={scan_mode:"compose",title:d.ai,ctx,want:$("aiWant").value.trim(),shape:aiShape(d),exam:d.layout==="exam"};
+    if(fl){if(fl.size>6.2e6)throw new Error("الملف أكبر من 6 ميغابايت. ارفع صفحات الدرس وحدها.");pl.image_mime=fl.type||"application/pdf";pl.image_base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(fl);});}
+    const r=await aiCall(pl),g=r.data||{},S=aiShape(d),s=v=>(v==null?"":Array.isArray(v)?v.join(" | "):String(v)).trim();let n=0;
+    Object.keys(S).forEach(k=>{const v=g[k];if(v==null||v===""||(Array.isArray(v)&&!v.length))return;if(Array.isArray(S[k])){if(Array.isArray(v)){P[k]=v.filter(x=>x&&typeof x==="object").slice(0,40).map(x=>{const o={};Object.keys(S[k][0]).forEach(c=>o[c]=s(x[c]));return o;});n++;}}else{P[k]=s(v).slice(0,3000);n++;}});
+    if(!n)throw new Error("وصل رد فارغ. وضّح المطلوب وأعد المحاولة.");const id=FD.id?FD:null;fdEdit(id,P);showMsg("fmMsg","✅ كُتبت المسودة. راجعها وعدّلها ثم احفظ.","ok");
+  }catch(e){showMsg("fmMsg","❌ "+e.message.replace(/^[⚠️❌\s]+/,""),"err");b.disabled=false;}
+}
+/* الشهادة الشهرية */
+let CT=null;
+function ctHome(){
+  const S=FMS.attendance||[],sem=/ثان/.test(String(((SESS.data||{}).school||{}).semester||""));if(!S.length){$("fmBody").innerHTML='<div class="msg msg-info">ℹ️ هذه الشهادة لمربي الصف، ولا توجد شعبة باسمك.</div>';return;}CT=null;
+  $("fmBody").innerHTML=`<div class="grid-3 no-print"><div><label for="ctSec">الشعبة:</label><select id="ctSec" onchange="ctLoad()">${S.map(x=>`<option value="${x.sec}">${esc(x.name)}</option>`).join("")}</select></div><div><label for="ctSem">الفصل:</label><select id="ctSem" onchange="ctLoad()"><option value="1">الفصل الأول</option><option value="2"${sem?" selected":""}>الفصل الثاني</option></select></div>
+    <div><label for="ctEv">العلامات:</label><select id="ctEv"><option value="12">التقويمان معاً</option><option value="1">التقويم الأول</option><option value="2">التقويم الثاني</option></select></div><div><label for="ctStu">الطالب:</label><select id="ctStu"><option value="">الكل</option></select></div></div>
+    <div class="toolbar no-print">${fmBtn(1,"🖨️ طباعة","ctOut(1)")+fmBtn(0,"👁️ معاينة","ctOut(0)")+fmBtn(0,"⬇️ تنزيل PDF","ctOut(2)")+fmBtn(0,"❌ إغلاق","pickForm('')")}</div><div id="fmHint"></div>`;ctLoad();
+}
+async function ctLoad(){CT=null;const v=$("ctSec").value,p=rpc("teacher_portal_cert_data",{p_identifier:SESS.ident,p_pin:SESS.pin,p_section_id:+v,p_semester:$("ctSem").value});
+  try{const r=await p;if(!r||!r.ok)throw new Error((r&&r.message)||"تعذّر التحميل");if(!$("ctSec")||$("ctSec").value!==v)return;CT=r;$("ctStu").innerHTML='<option value="">الكل</option>'+(r.students||[]).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+    const L=await lastPrints([fmKey("cert_month",v,"")]),x=Object.values(L)[0];if($("fmHint"))$("fmHint").innerHTML=x?`<div class="msg msg-info">طُبعت سابقاً: ${lpTxt(x)}. يمكنك الطباعة من جديد.</div>`:"";}catch(e){showMsg("fmMsg","❌ "+e.message,"err");}}
+function ctOut(how){if(!CT){showMsg("fmMsg","⏳ انتظر تحميل بيانات الشعبة.","info");return;}const s=$("ctStu").value,o={ev:$("ctEv").value,semt:$("ctSem").selectedOptions[0].textContent,stu:s};
+  return fmOut(how,"fmMsg",async()=>EFForms.build("cert_month",Object.assign({},CT,{school:fdSchool()}),o),[["الشهادة الشهرية",CT.section+(s?" — "+$("ctStu").selectedOptions[0].textContent:""),s?"":fmKey("cert_month",$("ctSec").value,"")]]);}
+/* ملف الإنجاز */
+function acHome(){
+  const w=FMS.decide&&(FMS.people||[]).length,me=(FMS.me||{}).name||"";
+  $("fmBody").innerHTML='<div class="msg msg-info">🗃️ يُجمع تلقائياً من خططك وامتحاناتك ودوراتك وزياراتك المحفوظة هذا العام.</div>'+(w?`<div class="grid-3 no-print"><div><label for="acWho">المعلم:</label><input type="text" id="acWho" list="dlPplA" value="${esc(me)}"><datalist id="dlPplA">${FMS.people.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist></div></div>`:"")+
+    `<div class="toolbar no-print">${fmBtn(1,"🖨️ طباعة","acOut(1)")+fmBtn(0,"👁️ معاينة","acOut(0)")+fmBtn(0,"⬇️ تنزيل PDF","acOut(2)")+fmBtn(0,"❌ إغلاق","pickForm('')")}</div>`;
+}
+function acOut(how){const w=$("acWho")?$("acWho").value.trim():"",me=FMS.me||{},p=w&&w!==me.name?(FMS.people||[]).find(x=>x.name===w):me;
+  return fmOut(how,"fmMsg",async()=>{const r=await rpc("teacher_portal_achievement",{p_identifier:SESS.ident,p_pin:SESS.pin,p_staff_name:w===me.name?"":w});if(!r||!r.ok)throw new Error((r&&r.message)||"تعذّر الجمع");return EFForms.build("achieve",Object.assign({school:fdSchool()},r),{});},[["ملف إنجاز المعلم",w||me.name||"",p&&p.id?`achieve|${p.id}|`:""]]);}
+async function fdList(){
+  const bx=$("fdBox");bx.innerHTML='<div class="muted">⏳ جاري التحميل...</div>';hideEl("fmMsg");
+  try{FR=await rpc("teacher_portal_form_records",{p_identifier:SESS.ident,p_pin:SESS.pin,p_form:FM_K});if(!FR||!FR.ok)throw new Error((FR&&FR.message)||"تعذّر التحميل");}catch(e){bx.innerHTML='<div class="msg msg-err">❌ '+esc(e.message)+"</div>";return;}
+  const R=FR.rows||[];if(!R.length){bx.innerHTML='<div class="msg msg-info">ℹ️ لا توجد نماذج محفوظة.</div>';return;}
+  bx.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>العنوان</th><th>الحالة</th><th>أعدّه</th><th>آخر طباعة</th><th class="no-print">إجراء</th></tr></thead><tbody>'+R.map((r,i)=>`<tr><td dir="ltr">${esc(r.date||"")}</td><td><b>${esc(r.title||"")}</b></td><td>${FM_ST[r.status]||esc(r.status)}${r.decision_note?"<br>"+esc(r.decision_note):""}</td><td>${esc(r.by||"")}</td><td id="lp_${i}">—</td><td class="no-print"><div class="toolbar" style="margin:0;justify-content:center;">`+
+    (FR.decide&&r.status==="pending"?`<button class="btn btn-ok btn-sm" onclick="fdAct(${i},'approved')">✅ موافقة</button><button class="btn btn-sec btn-sm" onclick="fdAct(${i},'rejected')">❌ رفض</button>`:"")+
+    `<button class="btn btn-sec btn-sm" onclick="fdPrint(1,false,FR.rows[${i}])">🖨️</button><button class="btn btn-sec btn-sm" onclick="fdPrint(2,false,FR.rows[${i}])">⬇️ PDF</button>`+(r.edit?`<button class="btn btn-sec btn-sm" onclick="fdEdit(FR.rows[${i}])">✏️</button>${fdDef().g==="tch"&&fdDef().flow==="own"?`<button class="btn btn-sec btn-sm" title="نسخة جديدة منه" onclick="fdEdit(null,FR.rows[${i}].payload)">📋</button>`:""}<button class="btn btn-sec btn-sm" onclick="fdAct(${i},'delete')">🗑️</button>`:"")+"</div></td></tr>").join("")+"</tbody></table></div>";
+  lastPrints(R.map(r=>"rec|"+r.id)).then(L=>R.forEach((r,i)=>{const x=L["rec|"+r.id],c=$("lp_"+i);if(x&&c)c.innerHTML=lpTxt(x);}));
+}
+async function fdAct(i,a){
+  const r=FR.rows[i];let note="";
+  if(a==="delete"){if(!(await efAsk(`حذف «${r.title}» نهائياً؟`,"🗑️ حذف")))return;}
+  else{if(!(await efAsk(`${a==="approved"?"الموافقة على":"رفض"} «${r.title}»؟`,a==="approved"?"✅ موافقة":"❌ رفض")))return;note=a==="rejected"?(window.prompt("سبب عدم الموافقة (اختياري):")||""):"";}
+  try{const x=await rpc("teacher_portal_form_action",{p_identifier:SESS.ident,p_pin:SESS.pin,p_id:r.id,p_action:a,p_note:note});await fdList();showMsg("fmMsg",x.message||"",x.ok?"ok":"err");}catch(e){showMsg("fmMsg","❌ لم يتم الحفظ: "+e.message,"err");}
+}
+const fdDay=s=>{const d=new Date(String(s||"")+"T12:00:00");return isNaN(d)?"":["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"][d.getDay()];};
+function fdEdit(rec,P0){
+  const d=fdDef(),me=Object.assign({},FMS.me||{}),mySec=[...new Set([...(FMS.marks||[]),...(FMS.attendance||[])].map(x=>x.name))],self=(fdLeave()&&!fdDec())||(d.flow==="own"&&!FMS.decide),today=(SESS.data&&SESS.data.today)||new Date().toISOString().slice(0,10);
+  if(!me.subj)me.subj=((((SESS.data||{}).assignments||[])[0])||{}).subject_name||"";
+  const P=P0?JSON.parse(JSON.stringify(P0)):rec?JSON.parse(JSON.stringify(rec.payload||{})):EFForms.defaults(d,{today:today,day:fdDay(today),principal:(FMS.school||{}).principal,year:(FMS.school||{}).academic_year,me:me,sem:String(((SESS.data||{}).school||{}).semester||""),self:fdLeave()||d.flow==="own"});
+  FD=rec?Object.assign({},rec):{id:0,status:"saved"};if(P.student_id)FD.student_id=P.student_id;
+  const subs=[...new Set((FMS.marks||[]).map(x=>x.subject))],dl=(id,L)=>`<datalist id="${id}">${L.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`;
+  let h='<div id="fdForm">'+dl("dlPpl",(FMS.people||[]).map(x=>x.name))+dl("dlSec",FMS.decide||FMS.stu||!mySec.length||["fac","min"].includes(d.g)?FMS.sections||[]:mySec)+dl("dlSub",subs)+'<datalist id="dlStu"></datalist>';
+  (d.el||[]).forEach((e,i)=>{
+    if(isInf(e))h+='<div class="grid-3">'+e.f.filter(f=>f.au!=="day").map(f=>{const id=`fd_${i}_${f.k}`,v=esc(P[f.k]==null?"":P[f.k]),lk=f.self&&self;
+      const c=f.t==="date"?`<input type="date" id="${id}" value="${v}" onchange="fdCalc()">`:f.t==="time"?`<input type="time" id="${id}" value="${v}">`:f.t==="sel"?`<select id="${id}">${f.o.map(x=>`<option${x===P[f.k]?" selected":""}>${esc(x)}</option>`).join("")}</select>`
+        :`<input type="text" id="${id}" value="${v}"${f.t==="num"?' inputmode="numeric"':""}${f.t==="staff"?` list="dlPpl" onchange="fdStaff(${i},'${f.k}')"`:f.t==="student"?' list="dlStu" autocomplete="off" placeholder="اكتب حرفين للبحث" oninput="fdStuQ(this)" onchange="fdStuQ(this)"':f.t==="section"?' list="dlSec" onchange="fdSec(this.value)"':f.t==="subject"?' list="dlSub"':f.o?` list="${id}_l"`:""}${lk?" readonly":""}>`+(f.o&&f.t!=="sel"?dl(id+"_l",f.o):"");
+      return `<div><label for="${id}">${esc(f.l)}:</label>${c}</div>`;}).join("")+"</div>";
+    else if(e.t==="p")h+=`<p style="font-weight:800;">${esc(e.x)}</p>`;
+    else if(e.t==="area")h+=`<label for="fd_${i}">${esc(e.l)}:</label><textarea id="fd_${i}" rows="${e.h||3}">${esc(P[e.k]||"")}</textarea>`;
+    else if(e.t==="rows")h+=`<h4 style="margin:12px 0 4px;">${esc(e.l.replace(/\*/g,"").trim())}</h4><div id="fd_${i}"></div><div class="toolbar" style="margin:4px 0;"><button type="button" class="btn btn-sec btn-sm" onclick="fdRow(${i})">➕ سطر</button>${e.fill==="staff"&&(FMS.people||[]).length?`<button type="button" class="btn btn-sec btn-sm" onclick="fdFill(${i})">👥 كل الكادر</button>`:e.fill==="weak"?`<button type="button" class="btn btn-sec btn-sm" onclick="fdFillStu(${i},1)">📉 من هم دون النجاح</button>`:e.fill==="all"?`<button type="button" class="btn btn-sec btn-sm" onclick="fdFillStu(${i},0)">👥 كل طلبة الشعبة</button>`:""}</div>`;
+    else if(e.t==="rate"||e.t==="score"){const O=e.t==="rate"?e.opts:["5","4","3","2","1"];let g="";
+      h+=`<h4 style="margin:12px 0 4px;">${esc(e.l)}</h4><div class="toolbar" style="margin:4px 0;">${O.map((o,j)=>`<button type="button" class="btn btn-sec btn-sm" onclick="document.querySelectorAll('.fd_${i}').forEach(s=>s.selectedIndex=${j+1});fdCalc()">الكل: ${esc(o)}</button>`).join("")}</div>`+
+        e.items.map((it,j)=>{const t=it[0]!==g?`<div style="font-weight:900;color:var(--primary);margin-top:8px;">${esc(it[0])}</div>`:"";g=it[0];return t+`<div style="display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--bdr);padding:4px 0;"><span style="flex:1;font-weight:700;">${j+1}. ${esc(it[1])}</span><select class="fd_${i}" style="width:${e.t==="rate"?130:80}px;" onchange="fdCalc()"><option value=""></option>${O.map(o=>`<option${(P[e.k]||[])[j]===o?" selected":""}>${esc(o)}</option>`).join("")}</select></div>`;}).join("");}
+    else if(e.t==="total")h+='<div id="fdTot" class="msg msg-info"></div>';
+  });
+  const A=d.flow==="approve"?[["approved","✅ حفظ واعتماد"],["draft","💾 حفظ مسودة"]]:d.flow==="request"?(fdDec()?[["approved","✅ حفظ مع الموافقة"],["pending","💾 حفظ بانتظار القرار"]]:[["pending","📨 تقديم الطلب"]]):[["saved","💾 حفظ"]];
+  if(d.layout==="exam")h+='<label style="display:flex;align-items:center;gap:8px;font-weight:800;margin:10px 0;"><input type="checkbox" id="fdKey" style="width:22px;height:22px;min-height:0;margin:0;">اطبع معها ورقة الإجابة النموذجية</label><div id="fdSumQ"></div>';
+  if(d.ai&&ui().allow_ai_compose!==false)h+=`<details style="border:1px solid var(--bdr);border-radius:12px;padding:8px 12px;margin:10px 0;"><summary style="font-weight:900;cursor:pointer;">🤖 مساعد المعلم: ${esc(d.ai)}</summary><div class="muted" style="font-weight:700;margin:6px 0;">املأ المبحث والصف والعنوان أعلاه أولاً. لا تُرسل أسماء الطلبة، والناتج مسودة تراجعها قبل الحفظ. الحد 20 طلباً في اليوم.</div><label for="aiWant">المطلوب:</label><textarea id="aiWant" rows="2" maxlength="1500" placeholder="${d.layout==="exam"?"مثال: 10 أسئلة، 6 اختيار من متعدد و4 مقالية، على الدرس الثاني":"مثال: درس لحصتين مع نشاط جماعي وتقويم قصير"}"></textarea><label for="aiFile">صفحات الدرس (اختياري، PDF أو صورة حتى 6 ميغابايت):</label><input type="file" id="aiFile" accept="application/pdf,image/png,image/jpeg,image/webp"><div class="toolbar"><button type="button" class="btn btn-ai" id="aiGo" onclick="fdAi()">🤖 اكتب المسودة</button></div></details>`;
+  h+='</div><div class="toolbar">'+A.map((a,j)=>fmBtn(!j,a[1],`fdSave('${a[0]}')`)).join("")+fmBtn(0,"🖨️ طباعة","fdPrint(1)")+fmBtn(0,"⬇️ تنزيل PDF","fdPrint(2)")+fmBtn(0,"❌ إلغاء",rec?"fdHome();fdList()":"fdHome()")+"</div>";
+  $("fdBox").innerHTML=h;hideEl("fmMsg");
+  (d.el||[]).forEach((e,i)=>{if(e.t==="rows"){const L=(P[e.k]||[]);(L.length?L:[{},{}]).forEach(r=>fdRow(i,r));}});fdCalc();if(P.section)fdSec(P.section);
+}
+function fdRow(i,r){const e=fdDef().el[i],C=e.c.filter(c=>c.t!=="blank"),dv=document.createElement("div");dv.className="fdr"+(C.length>3?" fdw":"");dv.style.cssText="display:flex;gap:6px;margin:4px 0;align-items:center;";
+  dv.innerHTML=C.map(c=>c.t==="mark"?`<select data-k="${c.k}" style="flex:0 0 80px;" onchange="fdCalc()"><option value=""></option>${[5,4,3,2,1].map(o=>`<option${String((r||{})[c.k]||"")===String(o)?" selected":""}>${o}</option>`).join("")}</select>`:`<input data-k="${c.k}" style="flex:${c.w} 1 0;min-width:0;" placeholder="${esc(c.l||"البند")}" value="${esc((r||{})[c.k]||"")}"${c.t==="staff"||(c.k==="n"&&e.k==="att")?' list="dlPpl"':c.t==="student"?' list="dlStu"':""}${c.k==="m"&&fdDef().layout==="exam"?' onchange="fdCalc()"':""}>`).join("")+'<button type="button" class="btn btn-sec btn-sm" title="حذف السطر" onclick="this.parentElement.remove();fdCalc()">✖</button>';$("fd_"+i).appendChild(dv);}
+function fdFill(i){$("fd_"+i).innerHTML="";(FMS.people||[]).forEach(x=>fdRow(i,{n:x.name,r:x.job}));}
+function fdStaff(i,k){const d=fdDef(),x=(FMS.people||[]).find(q=>q.name===$(`fd_${i}_${k}`).value.trim());if(!x)return;d.el.forEach((e,j)=>{if(isInf(e))e.f.forEach(f=>{if(f.from&&$(`fd_${j}_${f.k}`))$(`fd_${j}_${f.k}`).value=x[f.from]||"";});});}
+function fdRead(){
+  const d=fdDef(),P={};
+  (d.el||[]).forEach((e,i)=>{
+    if(isInf(e))e.f.forEach(f=>{const x=$(`fd_${i}_${f.k}`);if(x)P[f.k]=x.value.trim();});
+    else if(e.t==="area")P[e.k]=$("fd_"+i).value.trim();
+    else if(e.t==="rows")P[e.k]=[...$("fd_"+i).querySelectorAll(".fdr")].map(r=>{const o={};r.querySelectorAll("[data-k]").forEach(x=>o[x.dataset.k]=x.value.trim());return o;}).filter(o=>Object.values(o).some(Boolean));
+    else if(e.t==="rate"||e.t==="score")P[e.k]=[...document.querySelectorAll(".fd_"+i)].map(s=>s.value);
+  });
+  (d.el||[]).forEach(e=>{if(isInf(e)&&e.f.some(f=>f.au==="day"))P.day=fdDay(P.date);});if(P.student&&FD&&FD.student_id)P.student_id=FD.student_id;return P;
+}
+function fdCalc(){
+  if($("fdSumQ")){const P=fdRead(),T=(P.q||[]).reduce((a,r)=>a+(num(r.m)||0),0);$("fdSumQ").innerHTML=T&&P.total&&T!==num(P.total)?`<div class="msg msg-warn">⚠️ مجموع علامات الأسئلة ${r1(T)} والعلامة الكلية ${esc(P.total)}.</div>`:"";}
+  const d=fdDef(),F=d.el||[],a=F.findIndex(e=>e.t==="info"&&e.f.some(f=>f.calc==="days"));
+  if(a>=0){const x=Date.parse($(`fd_${a}_from`).value),y=Date.parse($(`fd_${a}_to`).value),b=$(`fd_${a}_days`),k=$(`fd_${a}_from`).value+$(`fd_${a}_to`).value;if(b&&x&&y&&y>=x&&b.dataset.r!==k&&(b.dataset.r||!b.value))b.value=Math.round((y-x)/864e5)+1;if(b)b.dataset.r=k;}
+  const t=F.find(e=>e.t==="total");if(t&&$("fdTot")){const P=fdRead();let T=0,m=0;t.from.forEach(k=>{const s=EFForms.score(F.find(e=>e.k===k),P);if(s===null)m++;else T+=s;});T=Math.round(T*100)/100;$("fdTot").textContent=`🧮 ${t.l}: ${T}`+(m?` — بقي ${m} من الأجزاء دون علامات`:` — التقدير: ${(t.scale.find(z=>T>=z[0])||["",""])[1]}`);}
+}
+async function fdSave(st){
+  const d=fdDef(),P=fdRead(),RF=(d.el||[]).filter(isInf).reduce((a,e)=>a.concat(e.f),[]).filter(f=>f.ref),ref=RF.length>0;
+  if(RF.some(f=>f.t==="student")){if(!P.student){showMsg("fmMsg","❌ اختر الطالب أولاً.","err");return;}}
+  else if(ref&&!P.staff){showMsg("fmMsg","❌ اختر اسم الموظف أولاً.","err");return;}
+  if(!ref&&d.key&&!(P[d.key]||P.topic)){showMsg("fmMsg","❌ اكتب الموضوع أو المجال أولاً.","err");return;}
+  if(fdLeave()&&P.from&&P.to&&P.to<P.from){showMsg("fmMsg","❌ تاريخ انتهاء الإجازة قبل بدايتها.","err");return;}
+  showMsg("fmMsg","⏳ جاري الحفظ...","info");
+  try{const r=await rpc("teacher_portal_form_save",{p_identifier:SESS.ident,p_pin:SESS.pin,p_form:FM_K,p_id:FD.id||null,p_title:EFForms.titleOf(d,P),p_status:st,p_payload:P});
+    if(!r||!r.ok)throw new Error((r&&r.message)||"تعذّر الاتصال");fdHome();await fdList();showMsg("fmMsg",r.message,"ok");}
+  catch(e){showMsg("fmMsg","❌ لم يتم الحفظ: "+e.message.replace(/^❌\s*/,""),"err");}
+}
+/* v106: هاتف المعلم */
+async function openPhone(){
+  showEl("phBg");$("phNew").value="";$("phCur").textContent="⏳";hideEl("phMsg");
+  try{const r=await rpc("teacher_portal_my_phone",{p_identifier:SESS.ident,p_pin:SESS.pin,p_new:null});if(!r.ok)throw new Error(r.message);$("phCur").textContent=r.phone||"غير مسجّل";}catch(e){$("phCur").textContent="—";showMsg("phMsg",e.message,"err");}
+}
+async function savePhone(){
+  const v=toEn($("phNew").value).trim();if(v.replace(/\D/g,"").length<9){showMsg("phMsg","❌ اكتب الرقم كاملاً. مثال: 0791234567","err");return;}
+  try{const r=await rpc("teacher_portal_my_phone",{p_identifier:SESS.ident,p_pin:SESS.pin,p_new:v});showMsg("phMsg",r.message||"",r.ok?"ok":"err");if(r.ok){$("phCur").textContent=r.phone;if(FMS&&FMS.me)FMS.me.phone=r.phone;setTimeout(()=>hideEl("phBg"),1300);}}
+  catch(e){showMsg("phMsg","❌ لم يتم الحفظ: "+e.message,"err");}
+}
+
 /* v98: مواقيت الحصص (العادي أو الفترة الخاصة الفعّالة اليوم) — الاستراحات أسطر مستقلة */
 let BELLS=null;
 async function loadBells(){
   const el=$("bellsBody");if(!el)return;
   if(window.__EDUFLOW_PREVIEW_PAYLOAD__||!SESS.pin){el.innerHTML='<div class="msg msg-info">معاينة: تظهر هنا مواقيت الحصص والاستراحات.</div>';return;}
   if(!BELLS){el.innerHTML='<div class="muted">⏳ جاري التحميل...</div>';try{BELLS=await rpc("portal_bell_times",{});}catch(e){el.innerHTML='<div class="msg msg-err">❌ '+esc(e.message)+'</div>';return;}}
-  el.innerHTML=efBellTableHtml(BELLS,esc);
+  el.innerHTML=efBellHtml(BELLS,esc,"msg msg-info");
 }
-function efBellTableHtml(r,E){
-  if(!r||!r.ok||!(r.rows||[]).length)return '<div class="msg msg-info">ℹ️ لم تُنشر مواقيت الحصص بعد.</div>';
-  const j=new Date(Date.now()+3*3600000),nm=j.getUTCHours()*60+j.getUTCMinutes();const hm=t=>{const m=/(\d{1,2}):(\d{2})/.exec(String(t||""));return m?(+m[1])*60+(+m[2]):-1;};
-  let h='<div class="msg msg-info">📋 '+E(r.name||"")+(r.date?' — <span dir="ltr">'+E(r.date)+'</span>':'')+'</div><div class="tbl-wrap"><table><thead><tr><th>الحصة</th><th>من</th><th>إلى</th><th>المدة</th></tr></thead><tbody>';
-  r.rows.forEach(x=>{const now=nm>=hm(x.s)&&nm<hm(x.e);const brk=x.t!=="p";
-    h+='<tr'+(now?' style="background:rgba(34,197,94,.25);font-weight:900;"':(brk?' style="background:rgba(148,163,184,.16);font-style:italic;"':''))+'><td>'+(brk?E(x.label):'<b>'+E(x.label)+'</b>')+(now?' 🟢':'')+'</td><td dir="ltr">'+E(x.s)+'</td><td dir="ltr">'+E(x.e)+'</td><td>'+E(x.m)+' د</td></tr>';});
-  return h+'</tbody></table></div>'+(r.note?'<div class="msg msg-info" style="margin-top:8px;">'+E(r.note)+'</div>':'');
+/* v102: التقويم والعطل + مواقيت الحصص بألوان مميزة (دالتان مشتركتان بين البوابتين) */
+const EF_K={eid:["عيد الفطر / الأضحى","#b45309"],hol:["عطلة رسمية","#15803d"],long:["عطلة طويلة","#1d4ed8"],chr:["أعياد الطلبة المسيحيين","#7e22ce"],exam:["اختبارات","#b91c1c"],work:["دوام / فعالية","#475569"]};
+function efDaysAr(n){n=+n;return n===1?"يوم واحد":n===2?"يومان":n<=10?n+" أيام":n+" يوماً";}
+function efCalHtml(r,E,M){
+  const L=r.rows||[];if(!L.length)return `<div class="${M}">ℹ️ لم يُنشر التقويم المدرسي بعد.</div>`;
+  const t=r.today,gap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5),all=L.filter(x=>x.h&&x.k!=="chr");
+  const cur=all.find(x=>x.s<=t&&t<=x.e),nx=all.find(x=>x.s>t);let h="";
+  if(cur)h+=`<div class="${M}">🎉 اليوم عطلة: <b>${E(cur.t)}</b> — حتى ${E(cur.ed)} <span dir="ltr">${E(cur.e)}</span></div>`;
+  if(nx)h+=`<div class="${M}">⏳ العطلة القادمة: <b>${E(nx.t)}</b> — ${E(nx.sd)} <span dir="ltr">${E(nx.s)}</span> (بعد ${efDaysAr(gap(t,nx.s))})</div>`;
+  h+='<div class="k-lg">'+Object.keys(EF_K).filter(k=>L.some(x=>x.k===k)).map(k=>`<span style="background:${EF_K[k][1]}">${EF_K[k][0]}</span>`).join("")+"</div>";
+  const D=(d,s)=>`${E(d)}<br><span class="nw" dir="ltr">${E(s)}</span>`;
+  return h+'<div class="tbl-wrap"><table class="kt"><thead><tr><th>المناسبة</th><th>من</th><th>إلى</th><th>المدة</th></tr></thead><tbody>'+L.map(x=>`<tr class="k-${EF_K[x.k]?x.k:"work"}${x.e<t?" k-past":""}"><td><b>${E(x.t)}</b>${x.a&&x.a!=="الجميع"?`<br><small>${E(x.a)}</small>`:""}${x.s<=t&&t<=x.e?" 🟢":""}</td><td>${D(x.sd,x.s)}</td><td>${x.s===x.e?"—":D(x.ed,x.e)}</td><td><span class="nw">${efDaysAr(x.n)}</span></td></tr>`).join("")+"</tbody></table></div>";
+}
+function efBellHtml(r,E,M){
+  if(!r||!r.ok||!(r.rows||[]).length)return `<div class="${M}">ℹ️ لم تُنشر مواقيت الحصص بعد.</div>`;
+  const j=new Date(Date.now()+3*3600000),nm=j.getUTCHours()*60+j.getUTCMinutes(),hm=t=>{const m=/(\d{1,2}):(\d{2})/.exec(String(t||""));return m?(+m[1])*60+(+m[2]):-1;};let n=0;
+  return `<div class="${M}">📋 ${E(String(r.name||"").replace(/\s*\([^()]*\)\s*$/,""))}</div><div class="tbl-wrap"><table class="kt"><thead><tr><th>الحصة</th><th>من</th><th>إلى</th><th>المدة</th></tr></thead><tbody>`+r.rows.map(x=>{
+    const now=nm>=hm(x.s)&&nm<hm(x.e),k=now?"now":x.t==="p"?"p"+(n%2):x.t==="a"?"asm":"rec";if(x.t==="p")n++;
+    return `<tr class="k-${k}"><td><b>${E(x.label)}</b>${now?" 🟢":""}</td><td dir="ltr">${E(x.s)}</td><td dir="ltr">${E(x.e)}</td><td>${E(x.m)} د</td></tr>`;}).join("")+"</tbody></table></div>"+
+    (r.note?`<div style="margin-top:8px;font-weight:800;text-align:right;">★ ${E(String(r.note).replace(/^⏸️\s*/,""))}</div>`:"");
+}
+let CALD=null;
+async function loadCal(){
+  const el=$("calBody");if(!el)return;
+  if(window.__EDUFLOW_PREVIEW_PAYLOAD__||!SESS.pin){el.innerHTML='<div class="msg msg-info">معاينة: يظهر هنا التقويم المدرسي والعطل.</div>';return;}
+  if(!CALD){el.innerHTML='<div class="muted">⏳ جاري التحميل...</div>';try{CALD=await rpc("portal_calendar",{p_portal:"teacher"});}catch(e){el.innerHTML='<div class="msg msg-err">❌ '+esc(e.message)+'</div>';return;}}
+  el.innerHTML=CALD.hidden?'<div class="msg msg-info">هذا القسم غير متاح حالياً.</div>':efCalHtml(CALD,esc,"msg msg-info");
 }
 
 /* v89: الامتحانات — تكليفات المراقبة + الجدول العام */
@@ -826,7 +1495,7 @@ function renderDuty(){
 
 /* ---------------- رصد العلامات ---------------- */
 function curAssign(){const a=(SESS.data&&SESS.data.assignments)||[];return a[+$("gAssignSel").value||0]||null;}
-function W(){const a=G.assign||{};return {mid:+a.w_mid||30,part:+a.w_part||30,fin:+a.w_fin||40};}
+function W(){const a=G.assign||{};return a.low?{mid:25,part:25,x3:25,fin:25,low:true}:{mid:+a.w_mid||30,part:+a.w_part||30,x3:0,fin:+a.w_fin||40};}
 async function onAssignChange(){if(hasDirty()&&!(await efAsk("لديك علامات غير محفوظة. هل تريد التبديل دون حفظ؟"))){return;}G.sem=$("gSemSel").value;buildGrades(true);}
 function buildGrades(){
   const d=SESS.data||{},u=ui();G.assign=curAssign();G.sem=$("gSemSel").value;
@@ -834,29 +1503,31 @@ function buildGrades(){
   if(!open){showMsg("gWindowMsg",`📅 فترة رصد العلامات مغلقة حالياً${u.grades_entry_from||u.grades_entry_to?` (من ${u.grades_entry_from||"—"} إلى ${u.grades_entry_to||"—"})`:""} — العرض للاطلاع فقط.`,"warn");}else hideEl("gWindowMsg");
   $("btnSaveGrades").disabled=!open;
   const w=W();
-  $("gHeadRow").innerHTML=`<th>م</th><th>اسم الطالب</th><th>النصفي (${w.mid})</th><th>المشاركة (${w.part})</th><th>أعمال الفصل (${w.mid+w.part})</th><th>النهائي (${w.fin})</th><th>المجموع (${w.mid+w.part+w.fin})</th>`;
-  if(!G.assign){G.rows=[];$("gBody").innerHTML=`<tr><td colspan="7">لا توجد علاقات تدريسية مسندة لك.</td></tr>`;updDirty();return;}
+  setVis("btnGCam",Boolean(u.allow_ai_camera_grades)&&!w.low);setVis("btnGVoice",u.allow_voice_grades!==false&&u.allow_ai_voice_input!==false&&!w.low);if(w.low)hideEl("voiceBox");
+  if(w.low)$("gHeadRow").innerHTML='<th>م</th><th>اسم الطالب</th><th>الفترة الأولى (25)</th><th>الفترة الثانية (25)</th><th>الفترة الثالثة (25)</th><th>الفترة الرابعة (25)</th><th>المجموع (100)</th>';
+  else $("gHeadRow").innerHTML=`<th>م</th><th>اسم الطالب</th><th>النصفي (${w.mid})</th><th>المشاركة (${w.part})</th><th>أعمال الفصل (${w.mid+w.part})</th><th>النهائي (${w.fin})</th><th>المجموع (${w.mid+w.part+w.fin})</th>`;
+  if(!G.assign){G.rows=[];$("gBody").innerHTML=`<tr><td colspan="8">لا توجد علاقات تدريسية مسندة لك.</td></tr>`;updDirty();return;}
   const stus=(d.students||[]).filter(s=>+s.section_id===+G.assign.section_id);
   const sk=normAr(G.assign.subject_name);const gm={};
   (d.grades||[]).forEach(g=>{if(normAr(g.subject_name)===sk&&String(g.semester||"").trim()===G.sem)gm[+g.student_id]=g;});
-  G.rows=stus.map(s=>{const g=gm[+s.id];return {sid:+s.id,name:s.name,nid:s.national_id||"",mid:g?num(g.midterm_score):null,part:g?num(g.participation_score):null,fin:g?num(g.final_score):null,exists:!!g,locked:!!(g&&g.is_locked),dirty:false,conf:""};});
+  G.rows=stus.map(s=>{const g=gm[+s.id];return {sid:+s.id,name:s.name,nid:s.national_id||"",mid:g?num(g.midterm_score):null,part:g?num(g.participation_score):null,x3:g&&w.low?num(g.third_score):null,fin:g?num(g.final_score):null,exists:!!g,locked:!!(g&&g.is_locked),dirty:false,conf:""};});
   drawGrades();
 }
 function drawGrades(){
   const w=W(),open=ui().grades_open!==false;
-  if(!G.rows.length){$("gBody").innerHTML=`<tr><td colspan="7">لا يوجد طلبة مرتبطون بهذه الشعبة.</td></tr>`;updDirty();return;}
-  $("gBody").innerHTML=G.rows.map((r,i)=>{const dis=(!open||r.locked)?"disabled":"";const tw=(r.mid||0)+(r.part||0),tot=tw+(r.fin||0);
+  if(!G.rows.length){$("gBody").innerHTML=`<tr><td colspan="8">لا يوجد طلبة مرتبطون بهذه الشعبة.</td></tr>`;updDirty();return;}
+  $("gBody").innerHTML=G.rows.map((r,i)=>{const dis=(!open||r.locked)?"disabled":"";const tw=(r.mid||0)+(r.part||0),tot=tw+(r.x3||0)+(r.fin||0);
     const cls=[r.conf==="high"?"row-hi":(r.conf==="review"?"row-rev":""),r.dirty?"row-dirty":""].join(" ");
     const inp=(f,mx)=>`<input class="g-inp" type="text" inputmode="decimal" ${dis} value="${r[f]==null?"":r[f]}" placeholder="—" aria-label="${f}" onchange="updG(${i},'${f}',this,${mx})">`;
     return `<tr class="${cls}"><td>${i+1}</td><td class="nm">${esc(r.name)}${r.locked?' <span class="badge b-info">🔒 معتمدة</span>':""}${r.conf==="review"?' <span class="badge b-rev">راجِع</span>':""}</td>
-      <td>${inp("mid",w.mid)}</td><td>${inp("part",w.part)}</td><td id="tw_${i}" style="color:var(--ok);font-weight:900;">${r1(tw)}</td><td>${inp("fin",w.fin)}</td><td id="tot_${i}" style="color:var(--accent);font-weight:900;">${r1(tot)}</td></tr>`;}).join("");
+      <td>${inp("mid",w.mid)}</td><td>${inp("part",w.part)}</td>${w.low?`<td>${inp("x3",25)}</td>`:`<td id="tw_${i}" style="color:var(--ok);font-weight:900;">${r1(tw)}</td>`}<td>${inp("fin",w.fin)}</td><td id="tot_${i}" style="color:var(--accent);font-weight:900;">${r1(tot)}</td></tr>`;}).join("");
   updDirty();
 }
 function updG(i,f,el,mx){
   let v=num(el.value);el.classList.remove("bad");
   if(v!==null&&(v<0||v>mx)){el.classList.add("bad");showMsg("gInlineMsg",`⚠️ العلامة خارج المدى (0 - ${mx}) للطالب ${G.rows[i].name}.`,"err");v=Math.min(mx,Math.max(0,v));el.value=v;}
   G.rows[i][f]=v;G.rows[i].dirty=true;const r=G.rows[i],tw=(r.mid||0)+(r.part||0);
-  $("tw_"+i).textContent=r1(tw);$("tot_"+i).textContent=r1(tw+(r.fin||0));el.closest("tr").classList.add("row-dirty");updDirty();
+  if($("tw_"+i))$("tw_"+i).textContent=r1(tw);$("tot_"+i).textContent=r1(tw+(r.x3||0)+(r.fin||0));el.closest("tr").classList.add("row-dirty");updDirty();
 }
 function updDirty(){$("gDirtyCnt").textContent=G.rows.filter(r=>r.dirty).length;}
 async function saveGrades(){
@@ -864,14 +1535,49 @@ async function saveGrades(){
   if(!rows.length){showMsg("gInlineMsg","ℹ️ لا توجد تعديلات لحفظها.","info");return;}
   const btn=$("btnSaveGrades");btn.disabled=true;
   try{const res=await rpc("teacher_portal_submit_grades_v2",{p_identifier:SESS.ident,p_pin:SESS.pin,p_section_id:+G.assign.section_id,p_subject_name:G.assign.subject_name,p_semester:G.sem,
-      p_rows:rows.map(r=>({student_id:r.sid,midterm_score:r.mid,participation_score:r.part,final_score:r.fin}))});
+      p_rows:rows.map(r=>({student_id:r.sid,midterm_score:r.mid,participation_score:r.part,third_score:r.x3,final_score:r.fin}))});
     if(!res.ok){showMsg("gInlineMsg",res.message,"err");return;}
     G.rows.forEach(r=>r.dirty=false);enterApp(res);showMsg("gInlineMsg",res.action_message||"✅ تم الحفظ.","ok");}
   catch(e){showMsg("gInlineMsg","❌ "+e.message,"err");}
   finally{btn.disabled=ui().grades_open===false;}
 }
+/* v102: تحليل النتائج — يُحسب داخل المتصفح من البيانات المحمّلة (بلا طلب إضافي).
+   النسبة من الأعمدة المرصودة فقط: إن لم يُرصد النهائي بعد لا يُعدّ الطلبة راسبين. */
+function anRows(a,sem){
+  const d=SESS.data||{},sk=normAr(a.subject_name),ids=new Map();
+  (d.students||[]).forEach(s=>{if(+s.section_id===+a.section_id)ids.set(+s.id,s.name);});
+  const w=a.low?{m:25,p:25,x:25,f:25}:{m:+a.w_mid||30,p:+a.w_part||30,x:0,f:+a.w_fin||40},by={};
+  (d.grades||[]).forEach(g=>{const t=String(g.semester||"").trim();if(!ids.has(+g.student_id)||normAr(g.subject_name)!==sk||(sem&&t!==sem))return;
+    (by[t]=by[t]||[]).push({id:+g.student_id,m:num(g.midterm_score)||0,p:num(g.participation_score)||0,x:a.low?num(g.third_score)||0:0,f:num(g.final_score)||0,t:num(g.total_score)||0});});
+  const acc={};let partial=false;
+  Object.values(by).forEach(L=>{const h={};["m","p","x","f"].forEach(k=>h[k]=L.some(x=>x[k]>0));const base=(h.m?w.m:0)+(h.p?w.p:0)+(h.x?w.x:0)+(h.f?w.f:0);if(base&&!h.f)partial=true;
+    L.forEach(x=>{const c=x.m+x.p+x.x+x.f;if(c<=0&&x.t<=0)return;const v=Math.min(100,(c<=0||!base)?x.t:c/base*100);(acc[x.id]=acc[x.id]||[]).push(v);});});
+  return {total:ids.size,partial,rows:Object.keys(acc).map(id=>({id:+id,name:ids.get(+id),v:r1(acc[id].reduce((p,c)=>p+c,0)/acc[id].length)})).sort((p,q)=>q.v-p.v)};
+}
+function renderAnal(){
+  const d=SESS.data||{},A=d.assignments||[],sel=$("anSel"),old=sel.value,sem=$("anSem").value,pass=+((d.school||{}).passing_grade)||50;
+  sel.innerHTML='<option value="">الكل</option>'+A.map((a,i)=>`<option value="${i}">${esc(a.section_name)} — ${esc(a.subject_name)}</option>`).join("");
+  sel.value=(old!==""&&A[+old])?old:"";
+  const pick=sel.value===""?A:[A[+sel.value]],R=pick.map(a=>({a,...anRows(a,sem)})),all=[];
+  R.forEach(r=>r.rows.forEach(x=>all.push({...x,sec:r.a.section_name,subj:r.a.subject_name})));
+  if(!all.length){$("anOut").innerHTML='<div class="msg msg-info">لا توجد علامات مرصودة ضمن هذا الاختيار بعد.</div>';return;}
+  const avg=L=>r1(L.reduce((p,c)=>p+c.v,0)/L.length),ok=all.filter(x=>x.v>=pass).length,low=all.filter(x=>x.v<pass).sort((p,q)=>p.v-q.v);
+  const kp=[["نسبة النجاح",r1(ok/all.length*100)+"%"],["المتوسط",avg(all)+"%"],["ناجح",ok],["دون النجاح",low.length],["الأعلى",Math.max(...all.map(x=>x.v))+"%"],["الأدنى",Math.min(...all.map(x=>x.v))+"%"]];
+  const B=[["90 – 100",90,101],["80 – 89",80,90],["70 – 79",70,80],["60 – 69",60,70],["50 – 59",50,60],["أقل من 50",-1,50]];
+  let h=R.some(r=>r.partial)?'<div class="msg msg-info">⏳ العلامة النهائية لم تُرصد بعد، فالنسبة محسوبة من الأعمدة المرصودة فقط.</div>':"";
+  h+='<div class="kpis">'+kp.map(([t,v])=>`<div class="kpi"><div class="kt">${t}</div><div class="kv">${v}</div></div>`).join("")+"</div>";
+  h+="<h3>توزيع العلامات</h3>"+B.map(([l,a,b])=>{const c=all.filter(x=>x.v>=a&&x.v<b).length,p=r1(c/all.length*100);
+    return `<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-weight:800;"><span style="flex:0 0 82px;">${l}</span><span style="flex:1;height:18px;border:1px solid var(--bdr);border-radius:8px;overflow:hidden;"><span style="display:block;height:100%;width:${p}%;background:${a<0?"var(--err)":"var(--primary)"};-webkit-print-color-adjust:exact;print-color-adjust:exact;"></span></span><span style="flex:0 0 86px;">${c} (${p}%)</span></div>`;}).join("");
+  if(sel.value==="")h+='<h3 style="margin-top:14px;">مقارنة الشعب</h3><div class="tbl-wrap"><table><thead><tr><th>الشعبة</th><th>المبحث</th><th>المرصود</th><th>نسبة النجاح</th><th>المتوسط</th></tr></thead><tbody>'+
+    R.map(r=>`<tr><td><b>${esc(r.a.section_name)}</b></td><td>${esc(r.a.subject_name)}</td><td>${r.rows.length} من ${r.total}</td><td>${r.rows.length?r1(r.rows.filter(x=>x.v>=pass).length/r.rows.length*100)+"%":"—"}</td><td>${r.rows.length?avg(r.rows)+"%":"—"}</td></tr>`).join("")+"</tbody></table></div>";
+  h+=`<h3 style="margin-top:14px;">يحتاجون خطة علاجية (${low.length})</h3>`+(low.length?'<div class="tbl-wrap"><table><thead><tr><th>م</th><th>الطالب</th><th>الشعبة</th><th>المبحث</th><th>النسبة</th></tr></thead><tbody>'+
+    low.map((x,i)=>`<tr><td>${i+1}</td><td class="nm">${esc(x.name)}</td><td>${esc(x.sec)}</td><td>${esc(x.subj)}</td><td style="color:var(--err);font-weight:900;">${x.v}%</td></tr>`).join("")+"</tbody></table></div>":'<div class="msg msg-ok">✅ لا يوجد طلبة دون علامة النجاح.</div>');
+  $("anOut").innerHTML=h;
+}
 function exportGradesCsv(){
   if(!G.rows.length)return;const w=W();
+  opLog("excel","رصد العلامات","كشف العلامات (Excel)",G.assign?G.assign.section_name+" — "+G.assign.subject_name:"");
+  if(w.low){let c="\uFEFFم,اسم الطالب,الرقم الوطني,الأولى (25),الثانية (25),الثالثة (25),الرابعة (25),المجموع\n";G.rows.forEach((r,i)=>{c+=`${i+1},"${r.name}","${r.nid}",${r.mid??""},${r.part??""},${r.x3??""},${r.fin??""},${(r.mid||0)+(r.part||0)+(r.x3||0)+(r.fin||0)}\n`;});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv;charset=utf-8"}));a.download=`علامات_${G.assign.section_name}_${G.assign.subject_name}.csv`;a.click();return;}
   let csv="﻿م,اسم الطالب,الرقم الوطني,النصفي ("+w.mid+"),المشاركة ("+w.part+"),أعمال الفصل ("+(w.mid+w.part)+"),النهائي ("+w.fin+"),المجموع\n";
   G.rows.forEach((r,i)=>{const tw=(r.mid||0)+(r.part||0);csv+=`${i+1},"${r.name}","${r.nid}",${r.mid??""},${r.part??""},${tw},${r.fin??""},${tw+(r.fin||0)}\n`;});
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=`علامات_${G.assign?G.assign.section_name:""}_${G.assign?G.assign.subject_name:""}.csv`;a.click();
@@ -1032,15 +1738,16 @@ function hrPool(){const sid=+$("hrSecSel").value;return ((SESS.data&&SESS.data.s
 function renderHrStudents(){
   const d=SESS.data||{},u=ui(),stats=u.allow_homeroom_stats!==false,sch=d.school||{};
   const lim=(+sch.total_school_days>0)?Math.floor(+sch.total_school_days*(+sch.max_absence_pct||10)/100):null;
-  $("hrHeadRow").innerHTML=`<th>✔</th><th>م</th><th>اسم الطالب</th>${stats?"<th>غياب مدرسي</th><th>غياب أجيال</th><th>تأخير</th>":""}<th>اليوم</th>`;
-  if(!$("hrSecSel").options.length){$("hrBody").innerHTML=`<tr><td colspan="7">لا توجد شعبة تربية صف مسندة لك.</td></tr>`;renderHrChips();return;}
+  const sp=hrPool().some(s=>s.ajyal_abs!=null);  // تفصيل المصدر حسب إعداد الإدارة
+  $("hrHeadRow").innerHTML=`<th>✔</th><th>م</th><th>اسم الطالب</th>${stats?(sp?"<th>مدرسي فقط</th><th>أجيال</th>":"")+"<th>مجموع الغياب</th><th>تأخير</th>":""}<th>اليوم</th>`;
+  if(!$("hrSecSel").options.length){$("hrBody").innerHTML=`<tr><td colspan="8">لا توجد شعبة تربية صف مسندة لك.</td></tr>`;renderHrChips();return;}
   const q=normAr($("hrSearch").value);const todayBy={};(d.today_absences||[]).forEach(a=>todayBy[+a.student_id]=a);
   const list=hrPool().filter(s=>!q||normAr(s.name).includes(q));
   $("hrBody").innerHTML=list.length?list.map((s,i)=>{const sid=+s.id,pk=HR_PICK.has(sid),ta=todayBy[sid];
     const warn=(v)=>lim&&v!=null?(v>=lim?' style="color:var(--err);font-weight:900;"':(v>=lim*.7?' style="color:var(--accent);font-weight:900;"':"")):"";
     const st=ta?(`✔️ مسجّل${ta.can_undo?` <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation();undoHr(${ta.id})">تراجع</button>`:""}`):"—";
     return `<tr class="${pk?"row-rev":""}" style="cursor:pointer;" onclick="toggleHr(${sid})"><td><input type="checkbox" ${pk?"checked":""} ${ta?"disabled":""} onclick="event.stopPropagation();toggleHr(${sid})" aria-label="تحديد"></td><td>${i+1}</td><td class="nm">${esc(s.name)}</td>
-      ${stats?`<td${warn(s.school_abs)}>${s.school_abs??"—"}</td><td${warn(s.ajyal_abs)}>${s.ajyal_abs??"—"}</td><td>${s.tard_cnt??"—"}</td>`:""}<td>${st}</td></tr>`;}).join(""):`<tr><td colspan="7">لا نتائج.</td></tr>`;
+      ${stats?(sp?`<td>${s.total_abs!=null&&s.ajyal_abs!=null?s.total_abs-s.ajyal_abs:"—"}</td><td>${s.ajyal_abs??"—"}</td>`:"")+`<td${warn(s.total_abs)}><b>${s.total_abs??s.school_abs??"—"}</b></td><td>${s.tard_cnt??"—"}</td>`:""}<td>${st}</td></tr>`;}).join(""):`<tr><td colspan="8">لا نتائج.</td></tr>`;
   renderHrChips();
 }
 function toggleHr(id){const d=SESS.data||{};if((d.today_absences||[]).some(a=>+a.student_id===id))return;if(HR_PICK.has(id)){HR_PICK.delete(id);delete HR_EXC[id];}else HR_PICK.add(id);renderHrStudents();}
